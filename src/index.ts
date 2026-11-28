@@ -1,6 +1,8 @@
 import express from "express";
 import mongoose from "mongoose";
 import userRoute from "./routes/userRoute";
+import { seedInitialProducts } from "./services/protducService";
+import productRoute from "./routes/productRoute";
 
 const app = express();
 const port = 3001;
@@ -10,8 +12,9 @@ mongoose
   .then(() => console.log("mongo connected !"))
   .catch((err) => console.log("failed to connect!",err));
 
+  seedInitialProducts()
   app.use('/user',userRoute)
-
+  app.use('/product',productRoute)
   app.listen(port, ()=>{
     console.log("runing on port " + port)
   })
