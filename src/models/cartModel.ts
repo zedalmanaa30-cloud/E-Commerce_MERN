@@ -3,7 +3,7 @@ import { IProduct } from "./productModel";
 
 const cartStatusEnum = ["active","completed"] ;
 
-export interface ICartItem extends Document {
+export interface ICartItem {
     product:IProduct;
     unitprice:number;
     quantity:number;
