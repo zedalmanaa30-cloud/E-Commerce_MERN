@@ -1,5 +1,5 @@
 import express from "express";
-import { addItemToCart, clearCart, deleteItemFromCart, getActiveCartForUser, updateItemInCart } from "../services/cartService";
+import { addItemToCart, Checkout, clearCart, deleteItemFromCart, getActiveCartForUser, updateItemInCart } from "../services/cartService";
 import validateJWT,{ ExtendedRequest } from "../middlewares/validateJWT";
  
 
@@ -36,4 +36,11 @@ router.delete('/',validateJWT,async(req:ExtendedRequest,res) =>{
     res.status(response.statusCode).send(response.data);
 })
 
+router.post('/checkout',validateJWT,async(req:ExtendedRequest,res) =>{
+const userId = req?.user?._id;
+const {address} = req.body
+const response = await Checkout({userId ,address})
+res.status(response.statusCode).send(response.data);
+}
+)
 export default router;

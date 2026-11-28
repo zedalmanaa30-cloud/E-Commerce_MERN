@@ -1,4 +1,6 @@
+import { isTemplateSpan } from "typescript/unstable/ast";
 import { cartModel } from "../models/cartModel";
+import { IOrderItem, orderModel } from "../models/orderModel";
 import productModel from "../models/productModel";
 
 interface CreateCartForUser{
@@ -56,7 +58,7 @@ export const addItemToCart = async ({productId,userId,quantity}:AddItemToCart) =
         return {data:"not enough stock",statusCode:400}
     }
     cart.totalAmount += product.price * Number(quantity);
-    cart.items.push({product:productId,unitprice:product.price,quantity:Number(quantity)})
+    cart.items.push({product:productId,unitPrice:product.price,quantity:Number(quantity)})
     const updatedCart = await cart.save();
     return {data:updatedCart,statusCode:200}
 }
@@ -86,11 +88,11 @@ export const updateItemInCart = async ({productId,userId,quantity}:updateItemInC
     const otherCartItems  = cart.items.filter((p)=>p.product.toString() !== productId);
     let total = otherCartItems.reduce((sum,product) =>
     {
-    sum += product.unitprice * product.quantity;
+    sum += product.unitPrice * product.quantity;
     return sum;
     },0);
     existsInCart.quantity = Number(quantity);
-    total += existsInCart.unitprice * existsInCart.quantity;
+    total += existsInCart.unitPrice * existsInCart.quantity;
     cart.totalAmount = total;
     const updatedCart = await cart.save();
     return {data:updatedCart,statusCode:200}
@@ -110,7 +112,7 @@ export const deleteItemFromCart = async (
     const otherCartItems  = cart.items.filter((p)=>p.product.toString() !== productId);
     const total = otherCartItems.reduce((sum,product) =>
     {
-    sum += product.unitprice * product.quantity;
+    sum += product.unitPrice * product.quantity;
     return sum;
     },0);
     cart.items = otherCartItems;
@@ -118,3 +120,41 @@ export const deleteItemFromCart = async (
     const updatedCart = await cart.save();
     return {data:updatedCart,statusCode:200}
     }
+
+    interface Checkout {
+        userId:string;
+        address:string;
+    }
+
+    export const Checkout = async ({userId,address}:Checkout) =>{
+        if(!address){
+            return{data:"please add the address",statusCode:400}
+        }
+
+        const cart = await getActiveCartForUser({userId})
+        const orderItems :IOrderItem[] = []
+        for (const item of cart.items){
+            const product = await productModel.findById(item.product);
+        
+        if(!product){
+            return {data:"product not found",statusCode:400}
+        }
+        const orderItem :IOrderItem = {
+            productTitle:product.title,
+            productImage:product.image,
+            quantity:item.quantity,
+            unitPrice:item.unitPrice
+        }
+        orderItems.push(orderItem)
+    }
+        const order = await orderModel.create({
+        orderItems,
+        total:cart.totalAmount,
+        address,
+        userId,
+        });
+        await order.save();
+        cart.status = "completed";
+        await cart.save();
+        return {data:order,statusCode:200}
+    };
