@@ -44,6 +44,6 @@ export const login = async ({email, password}:loginParams) =>{
     return{data:"incorrect email or password",statusCode:400}
 }
 const generateJWT = (data: any ) =>{
-    return JWT.sign(data,'$vM9%EXj+mX5aTzQ')
+    return JWT.sign(data,process.env.JWT_SECRET || "")
 
 }

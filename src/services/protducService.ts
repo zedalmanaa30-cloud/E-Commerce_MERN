@@ -5,6 +5,7 @@ export const getAllProducts = async () => {
 }
 
 export const seedInitialProducts = async () => {
+    try{
     const products = [
         {title:'sadad',image:'image1.jpg',price:100,stock:10}
 
@@ -14,4 +15,7 @@ export const seedInitialProducts = async () => {
         await productModel.insertMany(products);
         
     }
+}   catch(err){
+    console.error("Error seeding initial products:", err);
+}
 }
