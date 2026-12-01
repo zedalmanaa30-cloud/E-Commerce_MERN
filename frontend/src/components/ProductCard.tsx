@@ -4,13 +4,15 @@ import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import { useCart } from '../context/Cart/CartContext';
 interface props{
   _id:string;
   title:string;
   price:string;
   image:string;
 }
-export default function ProductCard({image,title,price}:props) {
+export default function ProductCard({_id,image,title,price}:props) {
+  const {addItemToCart} = useCart();
   return (
     <Card sx={{ width:"100%"  }}>
       <CardMedia
@@ -32,7 +34,7 @@ export default function ProductCard({image,title,price}:props) {
 
       </CardContent>
       <CardActions>
-        <Button variant='contained' size="small">اضافة الى العربة </Button>
+        <Button variant='contained' size="small" onClick={() => addItemToCart(_id)}>اضافة الى العربة </Button>
         
       </CardActions>
     </Card>
