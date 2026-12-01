@@ -16,9 +16,11 @@ import { useAuth } from "../context/Auth/AuthContext";
 import Grid from "@mui/material/Grid";
 import { Badge, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { useCart } from "../context/Cart/CartContext";
 
 function Navbar() {
   const navigate = useNavigate();
+  const { cartItems } = useCart();
   const { username, isAuthenticated, logout } = useAuth();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(
     null,
@@ -41,7 +43,7 @@ function Navbar() {
   };
   const handleCart = () => {
     navigate("/cart");
-  }
+  };
   return (
     <AppBar position="static">
       <Container maxWidth="xl">
@@ -55,29 +57,30 @@ function Navbar() {
               alignItems: "center",
             }}
           >
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-              }}
-            >
-              <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
-              <Typography
-                variant="h6"
-                noWrap
-                component="a"
+            <Button variant="text" sx ={{color :"#fff"}} onClick={() => navigate('/')} >
+              <Box
                 sx={{
-                  mr: 2,
-                  display: { xs: "none", md: "flex" },
-                  fontFamily: "monospace",
-                  fontWeight: 700,
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
                 }}
               >
-                fashion hub
-              </Typography>
-            </Box>
-
+                <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
+                <Typography
+                  variant="h6"
+                  noWrap
+                  component="a"
+                  sx={{
+                    mr: 2,
+                    display: { xs: "none", md: "flex" },
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                  }}
+                >
+                  fashion hub
+                </Typography>
+              </Box>
+            </Button>
             <Box
               sx={{
                 flexGrow: 0,
@@ -88,13 +91,13 @@ function Navbar() {
               }}
             >
               <IconButton aria-label="Cart" onClick={handleCart}>
-                <Badge badgeContent={4} color="secondary">
-                  <ShoppingCart  sx={{color:'#ffff'}}/>
+                <Badge badgeContent={cartItems.length} color="secondary">
+                  <ShoppingCart sx={{ color: "#ffff" }} />
                 </Badge>
               </IconButton>
               {isAuthenticated ? (
                 <>
-                  <Tooltip title="Open settings">
+                  <Tooltip title="">
                     <Grid
                       container
                       sx={{
