@@ -19,7 +19,7 @@ import { useNavigate } from "react-router-dom";
 
 function Navbar() {
   const navigate = useNavigate();
-  const { username, isAuthenticated } = useAuth();
+  const { username, isAuthenticated ,logout} = useAuth();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(
     null,
   );
@@ -34,6 +34,11 @@ function Navbar() {
   const handlelogin = () => {
     navigate("/login");
   };
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+    handleCloseUserMenu();
+  }
 
   return (
     <AppBar position="static">
@@ -117,7 +122,7 @@ function Navbar() {
                         My Orders
                       </Typography>
                     </MenuItem>
-                    <MenuItem onClick={handleCloseUserMenu}>
+                    <MenuItem onClick={handleLogout}>
                       <Typography sx={{ textAlign: "center" }}>
                         logout
                       </Typography>
