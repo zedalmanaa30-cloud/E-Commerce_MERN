@@ -2,22 +2,27 @@ import { Box, Button, Container, TextField, Typography } from "@mui/material";
 import { useRef, useState } from "react";
 import { BASE_URL } from "../constants/baseUrl";
 import { useAuth } from "../context/Auth/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 
 const RegisterPage = () => {
+  const [error, setError] = useState("");
   const firstNameRef = useRef<HTMLInputElement>(null);
   const lastNameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
+  const navigate = useNavigate();
   const {login} = useAuth();
+
   const onSubmit = async () => {
+    setError("");
     const firstName = firstNameRef.current?.value;
     const lastName = lastNameRef.current?.value;
     const email = emailRef.current?.value;
     const password = passwordRef.current?.value;
     if(!firstName || !lastName || !email || !password ){
-      
+      setError("Please fill in all fields");
       return
     }
 
@@ -33,13 +38,19 @@ const RegisterPage = () => {
         password,
       }),
     });
+    if (!response.ok) {
+      const errorData = await response.json();
+    setError(errorData.message || "Failed to register. Please try again.");
+    return;
+    }
     const token = await response.json();
     if(!token){
+      setError("Failed to register. Please try again.");
       return;
     }
 
     login(email,token)
-    console.log(token)
+    navigate("/");
   };
   return (
     <Container>
@@ -74,6 +85,7 @@ const RegisterPage = () => {
           <Button onClick={onSubmit} variant="contained">
             Register
           </Button>
+          {error && <Typography color="error">{error}</Typography>}
         </Box>
       </Box>
     </Container>
