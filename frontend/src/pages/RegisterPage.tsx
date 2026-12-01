@@ -1,6 +1,8 @@
 import { Box, Button, Container, TextField, Typography } from "@mui/material";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { BASE_URL } from "../constants/baseUrl";
+import { useAuth } from "../context/Auth/AuthContext";
+
 
 const RegisterPage = () => {
   const firstNameRef = useRef<HTMLInputElement>(null);
@@ -8,12 +10,16 @@ const RegisterPage = () => {
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
+  const {login} = useAuth();
   const onSubmit = async () => {
     const firstName = firstNameRef.current?.value;
     const lastName = lastNameRef.current?.value;
-
     const email = emailRef.current?.value;
     const password = passwordRef.current?.value;
+    if(!firstName || !lastName || !email || !password ){
+      
+      return
+    }
 
     const response = await fetch(`${BASE_URL}/user/register`, {
       method: "POST",
@@ -27,8 +33,13 @@ const RegisterPage = () => {
         password,
       }),
     });
-    const data = await response.json();
-    console.log(data)
+    const token = await response.json();
+    if(!token){
+      return;
+    }
+
+    login(email,token)
+    console.log(token)
   };
   return (
     <Container>
