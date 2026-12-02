@@ -1,6 +1,8 @@
 import express  from "express";
-import { login, register } from "../services/userService";
+import { getMyOrders, login, register } from "../services/userService";
 import { request } from "http";
+import validateJWT, { ExtendedRequest } from "../middlewares/validateJWT";
+
 
 
 const router = express.Router() ;
@@ -24,6 +26,16 @@ router.post('/login',async(request,response)=>{
     }catch(err){
         response.status(500).send("something went wrong");
     }
+})
+
+router.get('/my-orders',validateJWT,async (req:ExtendedRequest,res) =>{
+     try{
+        const userId = req.user._id;
+        const {statusCode, data} = await getMyOrders({userId });
+        res.status(statusCode).send(data);
+        }catch(err){
+            res.status(500).send("something went wrong");
+        }
 })
 
 

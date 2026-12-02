@@ -5,31 +5,25 @@ import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Menu from "@mui/material/Menu";
-
 import Container from "@mui/material/Container";
 import Avatar from "@mui/material/Avatar";
 import { ShoppingCart } from "@mui/icons-material";
-import Tooltip from "@mui/material/Tooltip";
 import MenuItem from "@mui/material/MenuItem";
-import AdbIcon from "@mui/icons-material/Adb";
 import { useAuth } from "../context/Auth/AuthContext";
-import Grid from "@mui/material/Grid";
 import { Badge, Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../context/Cart/CartContext";
 
 function Navbar() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { cartItems } = useCart();
   const { username, isAuthenticated, logout } = useAuth();
-  const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(
-    null,
-  );
+  const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElUser(event.currentTarget);
   };
-
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
@@ -44,10 +38,15 @@ function Navbar() {
   const handleCart = () => {
     navigate("/cart");
   };
+  const handleOrders = () => {
+    navigate("/my-orders");
+    handleCloseUserMenu();
+  };
+
   return (
-    <AppBar position="static">
+    <AppBar position="static" elevation={0} sx={{ bgcolor: "#000", color: "#fff" }}>
       <Container maxWidth="xl">
-        <Toolbar disableGutters>
+        <Toolbar disableGutters sx={{ minHeight: 76 }}>
           <Box
             sx={{
               display: "flex",
@@ -57,108 +56,99 @@ function Navbar() {
               alignItems: "center",
             }}
           >
-            <Button variant="text" sx ={{color :"#fff"}} onClick={() => navigate('/')} >
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
+            <Button variant="text" sx={{ color: "#fff", p: 0 }} onClick={() => navigate("/")}>
+              <Typography
+                variant="h6"
+                noWrap
+                sx={{ fontWeight: 800, letterSpacing: 0.5, textTransform: "none" }}
               >
-                <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
-                <Typography
-                  variant="h6"
-                  noWrap
-                  component="a"
-                  sx={{
-                    mr: 2,
-                    display: { xs: "none", md: "flex" },
-                    fontFamily: "monospace",
-                    fontWeight: 700,
-                  }}
-                >
-                  fashion hub
-                </Typography>
-              </Box>
+                fashion hub
+              </Typography>
             </Button>
-            <Box
-              sx={{
-                flexGrow: 0,
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-              }}
-            >
-              <IconButton aria-label="Cart" onClick={handleCart}>
+
+            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2.5 }}>
+              <IconButton aria-label="العربة" onClick={handleCart}>
                 <Badge badgeContent={cartItems.length} color="secondary">
-                  <ShoppingCart sx={{ color: "#ffff" }} />
+                  <ShoppingCart sx={{ color: "#fff" }} />
                 </Badge>
               </IconButton>
               {isAuthenticated ? (
                 <>
-                  <Tooltip title="">
-                    <Grid
-                      container
-                      sx={{
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 2,
-                      }}
+                  <Typography sx={{ display: { xs: "none", sm: "block" } }}>
+                    {username || ""}
+                  </Typography>
+                  <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                    <Avatar
+                      alt={username || ""}
+                      sx={{ bgcolor: "#fff", color: "#000", fontWeight: 700 }}
                     >
-                      <Grid>
-                        <Typography>{username || ""}</Typography>
-                      </Grid>
-                      <Grid>
-                        <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                          <Avatar
-                            alt={username || ""}
-                            src="/static/images/avatar/2.jpg"
-                          />
-                        </IconButton>
-                      </Grid>
-                    </Grid>
-                  </Tooltip>
+                      {(username || "?").charAt(0).toUpperCase()}
+                    </Avatar>
+                  </IconButton>
                   <Menu
                     sx={{ mt: "45px" }}
                     id="menu-appbar"
                     anchorEl={anchorElUser}
-                    anchorOrigin={{
-                      vertical: "top",
-                      horizontal: "right",
-                    }}
+                    anchorOrigin={{ vertical: "top", horizontal: "right" }}
                     keepMounted
-                    transformOrigin={{
-                      vertical: "top",
-                      horizontal: "right",
-                    }}
+                    transformOrigin={{ vertical: "top", horizontal: "right" }}
                     open={Boolean(anchorElUser)}
                     onClose={handleCloseUserMenu}
                   >
-                    <MenuItem onClick={handleCloseUserMenu}>
-                      <Typography sx={{ textAlign: "center" }}>
-                        My Orders
-                      </Typography>
+                    <MenuItem onClick={handleOrders}>
+                      <Typography sx={{ textAlign: "center" }}>طلباتي</Typography>
                     </MenuItem>
                     <MenuItem onClick={handleLogout}>
-                      <Typography sx={{ textAlign: "center" }}>
-                        logout
-                      </Typography>
+                      <Typography sx={{ textAlign: "center" }}>تسجيل خروج</Typography>
                     </MenuItem>
                   </Menu>
                 </>
               ) : (
                 <Button
-                  variant="contained"
-                  color="success"
+                  variant="outlined"
                   onClick={handlelogin}
+                  sx={{
+                    color: "#fff",
+                    borderColor: "#fff",
+                    borderRadius: 10,
+                    px: 3,
+                    "&:hover": { bgcolor: "#fff", color: "#000", borderColor: "#fff" },
+                  }}
                 >
-                  Login
+                  تسجيل دخول
                 </Button>
               )}
             </Box>
           </Box>
         </Toolbar>
+
+        {pathname === "/" && (
+          <Box sx={{ pt: { xs: 4, md: 8 }, pb: { xs: 6, md: 11 } }}>
+            <Typography
+              component="h1"
+              sx={{
+                fontSize: { xs: 34, md: 60 },
+                fontWeight: 800,
+                lineHeight: 1.2,
+                maxWidth: 760,
+              }}
+            >
+              ملابس تلبسها كل يوم، وتبقى معك.
+            </Typography>
+            <Typography
+              sx={{
+                color: "#b5b5b5",
+                mt: 2.5,
+                maxWidth: 540,
+                fontSize: { xs: 15, md: 18 },
+                lineHeight: 1.9,
+              }}
+            >
+              تشكيلة مختارة بخامات مريحة وألوان هادئة. اختر اللون والقياس، ونوصّل الطلب
+              إلى بابك أو نشحنه إلى مدينتك.
+            </Typography>
+          </Box>
+        )}
       </Container>
     </AppBar>
   );

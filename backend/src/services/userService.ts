@@ -1,6 +1,7 @@
 import { userModel } from "../models/userModel";
 import bcrypt from "bcrypt"
 import JWT from 'jsonwebtoken'
+import { orderModel } from "../models/orderModel";
 
 interface registerparams {
     firstName:string;
@@ -43,6 +44,19 @@ export const login = async ({email, password}:loginParams) =>{
 
     return{data:"incorrect email or password",statusCode:400}
 }
+interface GetMyOrdersParams {
+    userId:string;
+}
+export const getMyOrders = async ({userId}:GetMyOrdersParams) =>{
+    try{
+        return {data: await orderModel.find({userId}),statusCode:200};
+    }
+    catch(err){
+        throw err;
+    }
+
+}
+
 const generateJWT = (data: any ) =>{
     return JWT.sign(data,process.env.JWT_SECRET || "")
 

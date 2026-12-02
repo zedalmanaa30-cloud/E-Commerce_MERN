@@ -3,16 +3,19 @@ import { useCart } from "../context/Cart/CartContext";
 import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import { useNavigate } from "react-router";
+import Footer from "../components/Footer";
+
+const card = {
+  bgcolor: "#fff",
+  border: "1px solid #ececec",
+  borderRadius: 3,
+  p: 2.5,
+};
+const blackBtn = { bgcolor: "#000", color: "#fff", borderRadius: 10, px: 4, "&:hover": { bgcolor: "#333" } };
 
 const CartPage = () => {
   const navigate = useNavigate();
-  const {
-    cartItems,
-    totalAmount,
-    updateItemInCart,
-    removeItemFromCart,
-    clearCart,
-  } = useCart();
+  const { cartItems, totalAmount, updateItemInCart, removeItemFromCart, clearCart } = useCart();
 
   const handleQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
@@ -23,93 +26,112 @@ const CartPage = () => {
   const handleRemoveItem = (productId: string) => {
     removeItemFromCart(productId);
   };
-  const renderCartItems = () => (<><Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
-    {cartItems.map((item) => (
+  const renderCartItems = () => (
+    <>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        {cartItems.map((item) => (
+          <Box
+            key={item.productId}
+            sx={{
+              ...card,
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+            }}
+          >
+            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2 }}>
+              <Box
+                component="img"
+                src={item.image}
+                sx={{ width: 100, height: 130, objectFit: "cover", borderRadius: 2 }}
+              />
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                  {item.title}
+                </Typography>
+                <Typography sx={{ color: "text.secondary" }}>
+                  {item.quantity}x{item.unitPrice} ل.س.ج
+                </Typography>
+                <Button
+                  onClick={() => handleRemoveItem(item.productId)}
+                  sx={{ color: "#b3261e", p: 0, mt: 1 }}
+                >
+                  ازالة العنصر
+                </Button>
+              </Box>
+            </Box>
+            <ButtonGroup variant="outlined" sx={{ direction: "ltr" }}>
+              <Button
+                sx={{ color: "#000", borderColor: "#000" }}
+                onClick={() => handleQuantity(item.productId, item.quantity - 1)}
+              >
+                -
+              </Button>
+              <Button disabled sx={{ color: "#000 !important", borderColor: "#000 !important" }}>
+                {item.quantity}
+              </Button>
+              <Button
+                sx={{ color: "#000", borderColor: "#000" }}
+                onClick={() => handleQuantity(item.productId, item.quantity + 1)}
+              >
+                +
+              </Button>
+            </ButtonGroup>
+          </Box>
+        ))}
+      </Box>
       <Box
         sx={{
+          ...card,
           display: "flex",
-          flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          border: 1,
-          borderColor: "#f5f5f5a1",
-          backgroundColor: "#fdf9f9",
-          padding: 2,
-          borderRadius: 5,
+          flexWrap: "wrap",
+          gap: 2,
+          mt: 3,
         }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            flexdirection: "row",
-            alignItems: "center",
-            gap: 2,
-          }}
-        >
-          <img src={item.image} width={150} />
-          <Box>
-            <Typography variant="h6">{item.title}</Typography>
-            <Typography>
-              {" "}
-              {item.quantity}x{item.unitPrice}ل.س.ج
-            </Typography>
-            <Button onClick={() => handleRemoveItem(item.productId)}>
-              ازالة العنصر{" "}
-            </Button>
-          </Box>
-        </Box>
-        <ButtonGroup variant="contained">
-          <Button
-            onClick={() => handleQuantity(item.productId, item.quantity - 1)}
-          >
-            -
-          </Button>
-          <Button
-            onClick={() => handleQuantity(item.productId, item.quantity + 1)}
-          >
-            +
-          </Button>
-        </ButtonGroup>
-      </Box>
-    ))}
-  </Box><Box
-    sx={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      border: 1,
-      borderColor: "#f5f5f5a1",
-      backgroundColor: "#fdf9f9",
-      padding: 2,
-      borderRadius: 5,
-      mt: 2,
-    }}
-  >
-      <Typography variant="h4">القيمة الكلية: {totalAmount}</Typography>
-      <Button variant="contained" sx={{ mt: 2 }} onClick={()=>navigate("/checkout")}>
-        اتمام عملية الشراء
-      </Button>
-    </Box></>)
-    
-  return (
-    <Container fixed sx={{ mt: 2 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        
-        <Typography variant="h4" sx={{ mb: 4 }}>
-          عربة التسوق
+        <Typography variant="h5" sx={{ fontWeight: 800 }}>
+          القيمة الكلية: {totalAmount}
         </Typography>
-        <Button onClick={()=>clearCart()}>
-          ازالة جميع المنتجات
+        <Button variant="contained" size="large" sx={blackBtn} onClick={() => navigate("/checkout")}>
+          اتمام عملية الشراء
         </Button>
       </Box>
-      {cartItems.length ? (
-        renderCartItems()
-      ) : (
-        <Typography variant="h6">العربة فارغة يمكنك اضافة المنتجات من الصفحة الرئيسية</Typography>
-      )}
+    </>
+  );
 
-    </Container>
-      
+  return (
+    <Box sx={{ bgcolor: "#f6f5f3" }}>
+      <Container fixed sx={{ pt: 5, minHeight: "60vh" }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+          <Typography variant="h4" sx={{ fontWeight: 800 }}>
+            عربة التسوق
+          </Typography>
+          {cartItems.length > 0 && (
+            <Button onClick={() => clearCart()} sx={{ color: "#b3261e" }}>
+              ازالة جميع المنتجات
+            </Button>
+          )}
+        </Box>
+        {cartItems.length ? (
+          renderCartItems()
+        ) : (
+          <Box sx={{ ...card, textAlign: "center", py: 6 }}>
+            <Typography variant="h6" sx={{ mb: 2 }}>
+              العربة فارغة
+            </Typography>
+            <Button sx={blackBtn} variant="contained" onClick={() => navigate("/")}>
+              تصفح المنتجات
+            </Button>
+          </Box>
+        )}
+      </Container>
+      <Footer />
+    </Box>
   );
 };
 export default CartPage;
