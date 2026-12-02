@@ -2,8 +2,10 @@ import { Box, Container, Typography } from "@mui/material";
 import { useCart } from "../context/Cart/CartContext";
 import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
+import { useNavigate } from "react-router";
 
 const CartPage = () => {
+  const navigate = useNavigate();
   const {
     cartItems,
     totalAmount,
@@ -72,6 +74,9 @@ const CartPage = () => {
     ))}
   </Box><Box
     sx={{
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
       border: 1,
       borderColor: "#f5f5f5a1",
       backgroundColor: "#fdf9f9",
@@ -81,6 +86,9 @@ const CartPage = () => {
     }}
   >
       <Typography variant="h4">القيمة الكلية: {totalAmount}</Typography>
+      <Button variant="contained" sx={{ mt: 2 }} onClick={()=>navigate("/checkout")}>
+        اتمام عملية الشراء
+      </Button>
     </Box></>)
     
   return (
