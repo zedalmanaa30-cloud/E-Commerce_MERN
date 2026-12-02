@@ -114,9 +114,43 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
     }
         
 } 
+    const removeItemFromCart = async (productId: string) => {
+                try{
+        const response = await fetch(`${BASE_URL}/cart/items/${productId}`,{
+            method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+        });
+        if(!response.ok){
+            setError("Failed to remove item from cart");
+            return;
+        }
+        const cart = await response.json();
+        if(!cart){
+            setError("Failed to remove item from cart");
+            
+        }
+        const cartItemsMapped = cart.items.map(({product,quantity,unitPrice}:{product: any, quantity: number, unitPrice: number}) => ({
+            productId: product._id,
+            title: product.title,
+            unitPrice,
+            image: product.image,
+            quantity
+        })
+    );
+        setCartItems([...cartItemsMapped]);
+        setTotalAmount(cart.totalAmount);
+    }catch(error)
+    {
+        setError("An error occurred while updating item in cart");
+    }
+        
+
+    }
   
   return (
-    <CartContext.Provider value={{ cartItems, totalAmount, addItemToCart ,updateItemInCart}}>
+    <CartContext.Provider value={{ cartItems, totalAmount, addItemToCart ,updateItemInCart,removeItemFromCart}}>
       {children}
     </CartContext.Provider>
   );

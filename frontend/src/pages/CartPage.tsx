@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
 
 const CartPage = () => {
-  const { cartItems, totalAmount ,updateItemInCart} = useCart();
+  const { cartItems, totalAmount ,updateItemInCart,removeItemFromCart} = useCart();
   
   const handleQuantity = (productId:string,quantity:number) => {
     if(quantity <=0)
@@ -13,7 +13,9 @@ const CartPage = () => {
     }
     updateItemInCart(productId, quantity);
   }
-
+  const handleRemoveItem = (productId: string) => {
+    removeItemFromCart(productId);
+  }
   return (
     <Container fixed sx={{ mt: 2 }}>
       <Typography variant="h4" sx={{ mb: 4 }}>
@@ -46,7 +48,7 @@ const CartPage = () => {
               <Box>
                 <Typography variant="h6">{item.title}</Typography>
                 <Typography> {item.quantity}x{item.unitPrice}ل.س.ج</Typography>
-                <Button>ازالة العنصر </Button>
+                <Button onClick={() => handleRemoveItem(item.productId)}>ازالة العنصر </Button>
               </Box>
             </Box>
             <ButtonGroup variant="contained">
