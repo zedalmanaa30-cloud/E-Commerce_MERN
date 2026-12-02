@@ -6,25 +6,47 @@ import RadioGroup from "@mui/material/RadioGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { deliveryAreas } from "../components/deliveryAreas";
 import { MenuItem, TextField } from "@mui/material";
 import { shippingAreas } from "../components/shippingAreas";
+import { BASE_URL } from "../constants/baseUrl";
+import { useAuth } from "../context/Auth/AuthContext";
+import { useNavigate } from "react-router-dom";
 const CheckoutPage = () => {
+    const {token} = useAuth();
   const { cartItems, totalAmount } = useCart();
   const [orderType, setOrderType] = useState<"delivery" | "shipping" | "">("");
   const [areaId, setAreaId] = useState("");
 
-  // المنطقة المختارة (أو undefined)
-  const selectedArea = deliveryAreas.find((a) => a.id === areaId);
+  const fullNameRef = useRef<HTMLInputElement>(null);
+  const phoneNumberRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
 
-  // رسوم التوصيل: فقط إذا كان النوع توصيل وتم اختيار منطقة
+  const selectedArea = deliveryAreas.find((a) => a.id === areaId);
   const deliveryFee = orderType === "delivery" ? (selectedArea?.fee ?? 0) : 0;
   const shippingFee = orderType === "shipping" ? (selectedArea?.fee ?? 0) : 0;
-
-  // المجموع النهائي (totalAmount قادم من useCart)
   const finalTotal = totalAmount + deliveryFee + shippingFee;
+      const handleConfirmOrder =async () =>{
+        const address = phoneNumberRef?.current?.value;
+        if(!address)  return;
+         const response = await fetch(`${BASE_URL}/cart/checkout`, {
+        method:"POST",
+        headers: {
+            "Content-Type":"application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body:JSON.stringify({
+            address,
+        })
+      });
+      if (!response.ok) {   
+        return;  
+        }
+    navigate('/order-success')
+        
 
+    }
   const renderCartItems = () => (
     <>
       <Box
@@ -79,7 +101,6 @@ const CheckoutPage = () => {
           </Box>
         ))}
       </Box>
-
     </>
   );
 
@@ -97,21 +118,27 @@ const CheckoutPage = () => {
         </Typography>
       </Box>
       <TextField
+        inputRef={fullNameRef}
         fullWidth
         label="الاسم الثلاثي"
         variant="outlined"
-        name ="fullName"
+        name="fullName"
         sx={{ mb: 2 }}
       />
-      <TextField fullWidth label="رقم الهاتف" variant="outlined" name="phoneNumber" sx={{ mb: 2 }} />
-
-      
+      <TextField
+        fullWidth
+        inputRef={phoneNumberRef}
+        label="رقم الهاتف"
+        variant="outlined"
+        name="phoneNumber"
+        sx={{ mb: 2 }}
+      />
 
       {renderCartItems()}
       <Box
         sx={{
           display: "flex",
-          flexDirection:'column',
+          flexDirection: "column",
           justifyContent: "space-between",
           alignItems: "center",
           border: 1,
@@ -165,7 +192,6 @@ const CheckoutPage = () => {
           <Typography sx={{ mt: 1 }}>
             رسوم التوصيل: {deliveryFee} ل.س.ج
           </Typography>
-          
         )}
         {orderType === "shipping" && (
           <TextField
@@ -188,31 +214,30 @@ const CheckoutPage = () => {
           <Typography sx={{ mt: 1 }}>
             رسوم الشحن: {shippingFee} ل.س.ج
           </Typography>
-          
         )}
-              <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          alignItems: "center",
-          border: 1,
-          borderColor: "#f5f5f5a1",
-          backgroundColor: "#fdf9f9",
-          padding: 2,
-          borderRadius: 5,
-          mt: 2,
-        }}
-      >
-        <Typography variant="h5" sx={{ textAlign: "center" }}>
-          قيمة المنتجات: {totalAmount}
-        </Typography>
-        <Typography variant="h5" sx={{ textAlign: "center" }}>
-          المجموع النهائي: {finalTotal}
-        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            alignItems: "center",
+            border: 1,
+            borderColor: "#f5f5f5a1",
+            backgroundColor: "#fdf9f9",
+            padding: 2,
+            borderRadius: 5,
+            mt: 2,
+          }}
+        >
+          <Typography variant="h5" sx={{ textAlign: "center" }}>
+            قيمة المنتجات: {totalAmount}
+          </Typography>
+          <Typography variant="h5" sx={{ textAlign: "center" }}>
+            المجموع النهائي: {finalTotal}
+          </Typography>
+        </Box>
       </Box>
-      </Box>
-      <Button variant="contained" sx={{ mt: 2 }} fullWidth={true}>
+      <Button variant="contained" sx={{ mt: 2 }} fullWidth={true} onClick={handleConfirmOrder} >
         تأكيد الطلب
       </Button>
     </Container>

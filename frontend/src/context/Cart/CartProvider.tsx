@@ -16,7 +16,7 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
       return;
     }
     const fetchCart = async () => {
-      const response = await fetch(`http://localhost:3001/cart`, {
+      const response = await fetch(`${BASE_URL}/cart`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
