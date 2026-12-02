@@ -1,19 +1,65 @@
 import { Box, Container, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
-import { useAuth } from "../context/Auth/AuthContext";
 import { useCart } from "../context/Cart/CartContext";
+import Button from "@mui/material/Button";
+import ButtonGroup from "@mui/material/ButtonGroup";
 
 const CartPage = () => {
-    const {token} = useAuth();
-    const {cartItems, totalAmount}  = useCart()
-    const [error,setError] = useState("")
+  const { cartItems, totalAmount } = useCart();
 
   return (
-    <Container maxWidth="xl">
-      <Typography variant="h4">My Cart</Typography>
-      {cartItems.map((item) =>(
-        <Box>{item.title}</Box>
-      ))}
+    <Container fixed sx={{ mt: 2 }}>
+      <Typography variant="h4" sx={{ mb: 4 }}>
+        عربة التسوق{" "}
+      </Typography>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        {cartItems.map((item) => (
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              border: 1,
+              borderColor: "#f5f5f5a1",
+              backgroundColor: "#fdf9f9",
+              padding: 2,
+              borderRadius: 5,
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                flexdirection: "row",
+                alignItems: "center",
+                gap: 2,
+              }}
+            >
+              <img src={item.image} width={150} />
+              <Box>
+                <Typography variant="h6">{item.title}</Typography>
+                <Typography>{item.unitPrice}ل.س.ج</Typography>
+                <Button>ازالة العنصر </Button>
+              </Box>
+            </Box>
+            <ButtonGroup variant="contained">
+              <Button>-</Button>
+              <Button>+</Button>
+            </ButtonGroup>
+          </Box>
+        ))}
+      </Box>
+      <Box
+        sx={{
+          border: 1,
+          borderColor: "#f5f5f5a1",
+          backgroundColor: "#fdf9f9",
+          padding: 2,
+          borderRadius: 5,
+          mt:2
+        }}
+      >
+        <Typography variant="h4">القيمة الكلية: {totalAmount}</Typography>
+      </Box>
     </Container>
   );
 };

@@ -83,7 +83,7 @@ const RegisterPage = () => {
             inputRef={passwordRef}
           />
           <Button onClick={onSubmit} variant="contained">
-            Register
+            انشاء حساب
           </Button>
           {error && <Typography color="error">{error}</Typography>}
         </Box>

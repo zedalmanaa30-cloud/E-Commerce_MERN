@@ -63,7 +63,7 @@ const LoginPage = () => {
             inputRef={passwordRef}
           />
           <Button onClick={onSubmit} variant="contained">
-            Login
+            تسجيل الدخول
           </Button>
         </Box>
       </Box>

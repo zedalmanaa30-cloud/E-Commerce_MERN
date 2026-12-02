@@ -1,6 +1,6 @@
 import { useEffect, useState, type FC, type PropsWithChildren } from "react";
 import { CartContext } from "./CartContext";
-import type { CartItem } from "../../types/cartItem";
+import type { CartItem } from "../../types/CartItem";
 import { BASE_URL } from "../../constants/baseUrl";
 import { useAuth } from "../Auth/AuthContext";
 
@@ -61,10 +61,10 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
             setError("Failed to add item to cart");
             
         }
-        const cartItemsMapped = cart.items.map(({product,quantity}:{product: any, quantity: number}) => ({
+        const cartItemsMapped = cart.items.map(({product,quantity,unitPrice}:{product: any, quantity: number, unitPrice: number}) => ({
             productId: product._id,
             title: product.title,
-            unitPrice: product.unitPrice,
+            unitPrice,
             image: product.image,
             quantity
         })
