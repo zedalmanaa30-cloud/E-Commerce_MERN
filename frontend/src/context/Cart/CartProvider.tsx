@@ -4,153 +4,205 @@ import type { CartItem } from "../../types/CartItem";
 import { BASE_URL } from "../../constants/baseUrl";
 import { useAuth } from "../Auth/AuthContext";
 
-
 const CartProvider: FC<PropsWithChildren> = ({ children }) => {
-    const {token} = useAuth()
+  const { token } = useAuth();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<number>(0);
-  const [error, setError] = useState("")
-  
-    useEffect(() =>{
-        if(!token){
-            setError("You must be logged in to view your cart");
-            return;
-        }
-        const fetchCart = async () => {
-            const response = await fetch(`http://localhost:3000/cart`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                }
-            });
-            if(!response.ok){
-                setError("Failed to fetch cart");
-                return;
-            }
-            const cart = await response.json();
-                    const cartItemsMapped = cart.items.map(({product,quantity}:{product: any, quantity: number}) => ({
-            productId: product._id,
-            title: product.title,
-            unitPrice: product.unitPrice,
-            image: product.image,
-            quantity
-        })
-    );
-            setCartItems([...cartItemsMapped]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!token) {
+      setError("You must be logged in to view your cart");
+      return;
+    }
+    const fetchCart = async () => {
+      const response = await fetch(`http://localhost:3001/cart`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        setError("Failed to fetch cart");
+        return;
+      }
+      const cart = await response.json();
+      const cartItemsMapped = cart.items.map(
+        ({ product, quantity, unitPrice }: { product: any; quantity: number; unitPrice: number }) => ({
+          productId: product._id,
+          title: product.title,
+          unitPrice,
+          image: product.image,
+          quantity,
+          
+        }),
+      );
+      setCartItems([...cartItemsMapped]);
+      setTotalAmount(cart.totalAmount);
     };
     fetchCart();
-},[token]);
+  }, [token]);
   const addItemToCart = async (productId: string) => {
-    try{
-        const response = await fetch(`${BASE_URL}/cart/items`,{
-            method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({  
-        productId,
-        quantity: 1,
-      }),
-        });
-        if(!response.ok){
-            setError("Failed to add item to cart");
-            return;
-        }
-        const cart = await response.json();
-        if(!cart){
-            setError("Failed to add item to cart");
-            
-        }
-        const cartItemsMapped = cart.items.map(({product,quantity,unitPrice}:{product: any, quantity: number, unitPrice: number}) => ({
-            productId: product._id,
-            title: product.title,
-            unitPrice,
-            image: product.image,
-            quantity
-        })
-    );
-        setCartItems([...cartItemsMapped]);
-        setTotalAmount(cart.totalAmount);
-    }catch(error)
-    {
-        setError("An error occurred while adding item to cart");
+    try {
+      const response = await fetch(`${BASE_URL}/cart/items`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productId,
+          quantity: 1,
+        }),
+      });
+      if (!response.ok) {
+        setError("Failed to add item to cart");
+        return;
+      }
+      const cart = await response.json();
+      if (!cart) {
+        setError("Failed to add item to cart");
+      }
+      const cartItemsMapped = cart.items.map(
+        ({
+          product,
+          quantity,
+          unitPrice,
+        }: {
+          product: any;
+          quantity: number;
+          unitPrice: number;
+        }) => ({
+          productId: product._id,
+          title: product.title,
+          unitPrice,
+          image: product.image,
+          quantity,
+        }),
+      );
+      setCartItems([...cartItemsMapped]);
+      setTotalAmount(cart.totalAmount);
+    } catch (error) {
+      setError("An error occurred while adding item to cart");
     }
-  }
-        const updateItemInCart = async (productId: string, quantity: number) => {
-        try{
-        const response = await fetch(`${BASE_URL}/cart/items`,{
-            method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({  
-        productId,
-        quantity,
-      }),
-        });
-        if(!response.ok){
-            setError("Failed to update item in cart");
-            return;
-        }
-        const cart = await response.json();
-        if(!cart){
-            setError("Failed to update item in cart");
-            
-        }
-        const cartItemsMapped = cart.items.map(({product,quantity,unitPrice}:{product: any, quantity: number, unitPrice: number}) => ({
-            productId: product._id,
-            title: product.title,
-            unitPrice,
-            image: product.image,
-            quantity
-        })
-    );
-        setCartItems([...cartItemsMapped]);
-        setTotalAmount(cart.totalAmount);
-    }catch(error)
-    {
-        setError("An error occurred while updating item in cart");
+  };
+  const updateItemInCart = async (productId: string, quantity: number) => {
+    try {
+      const response = await fetch(`${BASE_URL}/cart/items`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productId,
+          quantity,
+        }),
+      });
+      if (!response.ok) {
+        setError("Failed to update item in cart");
+        return;
+      }
+      const cart = await response.json();
+      if (!cart) {
+        setError("Failed to update item in cart");
+      }
+      const cartItemsMapped = cart.items.map(
+        ({
+          product,
+          quantity,
+          unitPrice,
+        }: {
+          product: any;
+          quantity: number;
+          unitPrice: number;
+        }) => ({
+          productId: product._id,
+          title: product.title,
+          unitPrice,
+          image: product.image,
+          quantity,
+        }),
+      );
+      setCartItems([...cartItemsMapped]);
+      setTotalAmount(cart.totalAmount);
+    } catch (error) {
+      setError("An error occurred while updating item in cart");
     }
-        
-} 
-    const removeItemFromCart = async (productId: string) => {
-                try{
-        const response = await fetch(`${BASE_URL}/cart/items/${productId}`,{
-            method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-        });
-        if(!response.ok){
-            setError("Failed to remove item from cart");
-            return;
-        }
-        const cart = await response.json();
-        if(!cart){
-            setError("Failed to remove item from cart");
-            
-        }
-        const cartItemsMapped = cart.items.map(({product,quantity,unitPrice}:{product: any, quantity: number, unitPrice: number}) => ({
-            productId: product._id,
-            title: product.title,
-            unitPrice,
-            image: product.image,
-            quantity
-        })
-    );
-        setCartItems([...cartItemsMapped]);
-        setTotalAmount(cart.totalAmount);
-    }catch(error)
-    {
-        setError("An error occurred while updating item in cart");
+  };
+  const removeItemFromCart = async (productId: string) => {
+    try {
+      const response = await fetch(`${BASE_URL}/cart/items/${productId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        setError("Failed to remove item from cart");
+        return;
+      }
+      const cart = await response.json();
+      if (!cart) {
+        setError("Failed to remove item from cart");
+      }
+      const cartItemsMapped = cart.items.map(
+        ({
+          product,
+          quantity,
+          unitPrice,
+        }: {
+          product: any;
+          quantity: number;
+          unitPrice: number;
+        }) => ({
+          productId: product._id,
+          title: product.title,
+          unitPrice,
+          image: product.image,
+          quantity,
+        }),
+      );
+      setCartItems([...cartItemsMapped]);
+      setTotalAmount(cart.totalAmount);
+    } catch (error) {
+      setError("An error occurred while updating item in cart");
     }
-        
-
-    }
+  };
+  const clearCart = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/cart`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        setError("Failed to clear cart");
+        return;
+      }
+      const cart = await response.json();
+      if (!cart) {
+        setError("Failed to clear cart");
+      }
   
+      setCartItems([]);
+      setTotalAmount(0);
+    } catch (error) {
+      setError("An error occurred while updating item in cart");
+    }
+  };
+
   return (
-    <CartContext.Provider value={{ cartItems, totalAmount, addItemToCart ,updateItemInCart,removeItemFromCart}}>
+    <CartContext.Provider
+      value={{
+        cartItems,
+        totalAmount,
+        addItemToCart,
+        updateItemInCart,
+        removeItemFromCart,
+        clearCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
