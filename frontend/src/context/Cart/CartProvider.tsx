@@ -75,10 +75,48 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
     {
         setError("An error occurred while adding item to cart");
     }
-
-  };
+  }
+        const updateItemInCart = async (productId: string, quantity: number) => {
+        try{
+        const response = await fetch(`${BASE_URL}/cart/items`,{
+            method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({  
+        productId,
+        quantity,
+      }),
+        });
+        if(!response.ok){
+            setError("Failed to update item in cart");
+            return;
+        }
+        const cart = await response.json();
+        if(!cart){
+            setError("Failed to update item in cart");
+            
+        }
+        const cartItemsMapped = cart.items.map(({product,quantity,unitPrice}:{product: any, quantity: number, unitPrice: number}) => ({
+            productId: product._id,
+            title: product.title,
+            unitPrice,
+            image: product.image,
+            quantity
+        })
+    );
+        setCartItems([...cartItemsMapped]);
+        setTotalAmount(cart.totalAmount);
+    }catch(error)
+    {
+        setError("An error occurred while updating item in cart");
+    }
+        
+} 
+  
   return (
-    <CartContext.Provider value={{ cartItems, totalAmount, addItemToCart }}>
+    <CartContext.Provider value={{ cartItems, totalAmount, addItemToCart ,updateItemInCart}}>
       {children}
     </CartContext.Provider>
   );
