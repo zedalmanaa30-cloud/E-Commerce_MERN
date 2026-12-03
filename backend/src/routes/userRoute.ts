@@ -1,7 +1,8 @@
 import express  from "express";
-import { getMyOrders, login, register } from "../services/userService";
+import { getAllOrders, getMyOrders, login, register, updateOrderStatus } from "../services/userService";
 import { request } from "http";
 import validateJWT, { ExtendedRequest } from "../middlewares/validateJWT";
+import validateAdmin from "../middlewares/validateAdmin";
 
 
 
@@ -38,5 +39,27 @@ router.get('/my-orders',validateJWT,async (req:ExtendedRequest,res) =>{
         }
 })
 
+// ---------- مسارات الأدمن (محمية بـ validateJWT + validateAdmin) ----------
+router.get('/admin/orders',validateJWT,validateAdmin,async (req:ExtendedRequest,res) =>{
+    try{
+        const {statusCode, data} = await getAllOrders();
+        res.status(statusCode).send(data);
+    }catch(err){
+        console.error(err);
+        res.status(500).send("something went wrong");
+    }
+})
+
+router.patch('/admin/orders/:orderId/status',validateJWT,validateAdmin,async (req:ExtendedRequest,res) =>{
+    try{
+        const orderId = String(req.params.orderId);
+        const {status} = req.body;
+        const {statusCode, data} = await updateOrderStatus({orderId,status});
+        res.status(statusCode).send(data);
+    }catch(err){
+        console.error(err);
+        res.status(500).send("something went wrong");
+    }
+})
 
 export default router;

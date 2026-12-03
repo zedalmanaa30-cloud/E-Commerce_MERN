@@ -1,6 +1,7 @@
 import { useState, type FC, type PropsWithChildren } from "react";
 import { AuthContext } from "./AuthContext";
 import { BASE_URL } from "../../constants/baseUrl";
+import { ADMIN_EMAIL } from "../../constants/Admin";
 
 const USERNAME_KEY = "username";
 const TOKEN_KEY = "token";
@@ -15,6 +16,9 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   const [myOrders,setMyOrders] = useState<any[]>([])
 
   const isAuthenticated = !!token;
+  // الصلاحية الحقيقية يتحقق منها السيرفر أيضا، هذا فقط لإظهار/إخفاء الواجهة
+  const isAdmin =
+    isAuthenticated && username?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   const login = (username: string, token: string) => {
     setUsername(username);
@@ -43,7 +47,7 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ username, token, isAuthenticated,myOrders, login, logout,getMyOrders }}
+      value={{ username, token, isAuthenticated, isAdmin, myOrders, login, logout, getMyOrders }}
     >
       {children}
     </AuthContext.Provider>

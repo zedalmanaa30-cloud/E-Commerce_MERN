@@ -11,6 +11,8 @@ import RtlProvider from "./theme/RTlProvider";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
+import AdminRoute from "./components/AdminRoute";
+import AdminOrdersPage from "./pages/AdminOrdersPage";
 
 function App() {
   return (
@@ -28,6 +30,9 @@ function App() {
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/order-success" element={<OrderSuccessPage />} />
                 <Route path="/my-orders" element={<MyOrdersPage/>} />
+              </Route>
+              <Route element={<AdminRoute />}>
+                <Route path="/admin/orders" element={<AdminOrdersPage />} />
               </Route>
             </Routes>
           </BrowserRouter>

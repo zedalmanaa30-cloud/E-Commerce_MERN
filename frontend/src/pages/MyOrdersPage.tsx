@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useAuth } from "../context/Auth/AuthContext";
-import { Box, Container, Typography } from "@mui/material";
+import { Box, Chip, Container, Typography } from "@mui/material";
 import Footer from "../components/Footer";
+import { ORDER_STATUS, ORDER_STATUS_COLOR, type OrderStatus } from "../constants/orderStatus";
 
 const MyOrdersPage = () => {
   const { getMyOrders, myOrders } = useAuth();
@@ -37,9 +38,18 @@ const MyOrdersPage = () => {
           >
 
 
-            {order.firstName && <Typography>الاسم: {order.firstName}</Typography>}
+            <Box>
+              <Chip
+                label={order.status ?? ORDER_STATUS.PENDING}
+                color={ORDER_STATUS_COLOR[(order.status ?? ORDER_STATUS.PENDING) as OrderStatus]}
+                size="small"
+                sx={{ fontWeight: 700 }}
+              />
+            </Box>
 
-            <Typography>العنوان: {order.address}</Typography>
+            {order.fullName && <Typography>الاسم: {order.fullName}</Typography>}
+
+            {order.phoneNumber && <Typography>رقم الهاتف: {order.phoneNumber}</Typography>}
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
               {order.orderItems.map((item: any) => (

@@ -1,43 +1,67 @@
 import { Box, Button, Container, TextField, Typography } from "@mui/material";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { BASE_URL } from "../constants/baseUrl";
 import { useAuth } from "../context/Auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
+import FriendlyToast from "../components/FriendlyToast";
+import {
+  FRIENDLY_SERVER_MESSAGE,
+  FRIENDLY_VALIDATION_MESSAGE,
+  hasErrors,
+  validateEmail,
+  validateRequiredPassword,
+} from "../utils/validators";
 
 const LoginPage = () => {
+  const [errors, setErrors] = useState({ email: "", password: "" });
+  const [toast, setToast] = useState({ open: false, message: "" });
+  const showToast = (message: string) => setToast({ open: true, message });
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
   const navigate = useNavigate();
   const { login } = useAuth();
   const onSubmit = async () => {
-    const email = emailRef.current?.value;
-    const password = passwordRef.current?.value;
-    if (!email || !password) {
+    const email = (emailRef.current?.value ?? "").trim();
+    const password = passwordRef.current?.value ?? "";
+
+    const newErrors = {
+      email: validateEmail(email),
+      password: validateRequiredPassword(password),
+    };
+    setErrors(newErrors);
+    if (hasErrors(newErrors)) {
+      showToast(FRIENDLY_VALIDATION_MESSAGE);
       return;
     }
 
-    const response = await fetch(`${BASE_URL}/user/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    });
-    if (!response.ok) {
-      return;
-    }
-    const token = await response.json();
-    if (!token) {
-      return;
-    }
+    try {
+      const response = await fetch(`${BASE_URL}/user/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+      if (!response.ok) {
+        showToast("عذرًا 😊 البريد الالكتروني او كلمة المرور غير صحيحة");
+        return;
+      }
+      const token = await response.json();
+      if (!token) {
+        showToast("عذرًا 🙏 تعذر تسجيل الدخول، حاول مرة اخرى");
+        return;
+      }
 
-    login(email, token);
-    navigate("/");
+      login(email.toLowerCase(), token);
+      navigate("/");
+    } catch {
+      showToast(FRIENDLY_SERVER_MESSAGE);
+    }
   };
   return (
     <Box sx={{ bgcolor: "#f6f5f3" }}>
@@ -56,8 +80,25 @@ const LoginPage = () => {
           <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
             تسجيل الدخول
           </Typography>
-          <TextField label="البريد الالكتروني" name="email" inputRef={emailRef} />
-          <TextField label="كلمة المرور" type="password" name="password" inputRef={passwordRef} />
+          <TextField
+            label="البريد الالكتروني"
+            name="email"
+            inputRef={emailRef}
+            error={!!errors.email}
+            helperText={errors.email}
+            onChange={(e) => setErrors((p) => ({ ...p, email: validateEmail(e.target.value) }))}
+          />
+          <TextField
+            label="كلمة المرور"
+            type="password"
+            name="password"
+            inputRef={passwordRef}
+            error={!!errors.password}
+            helperText={errors.password}
+            onChange={(e) =>
+              setErrors((p) => ({ ...p, password: validateRequiredPassword(e.target.value) }))
+            }
+          />
           <Button
             onClick={onSubmit}
             variant="contained"
@@ -72,6 +113,11 @@ const LoginPage = () => {
         </Box>
       </Container>
       <Footer />
+      <FriendlyToast
+        open={toast.open}
+        message={toast.message}
+        onClose={() => setToast((t) => ({ ...t, open: false }))}
+      />
     </Box>
   );
 };

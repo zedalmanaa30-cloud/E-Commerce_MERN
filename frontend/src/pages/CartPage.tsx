@@ -17,21 +17,21 @@ const CartPage = () => {
   const navigate = useNavigate();
   const { cartItems, totalAmount, updateItemInCart, removeItemFromCart, clearCart } = useCart();
 
-  const handleQuantity = (productId: string, quantity: number) => {
+  const handleQuantity = (productId: string, quantity: number, color: string, size: string) => {
     if (quantity <= 0) {
       return;
     }
-    updateItemInCart(productId, quantity);
+    updateItemInCart(productId, quantity, color, size);
   };
-  const handleRemoveItem = (productId: string) => {
-    removeItemFromCart(productId);
+  const handleRemoveItem = (productId: string, color: string, size: string) => {
+    removeItemFromCart(productId, color, size);
   };
   const renderCartItems = () => (
     <>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         {cartItems.map((item) => (
           <Box
-            key={item.productId}
+            key={`${item.productId}-${item.color}-${item.size}`}
             sx={{
               ...card,
               display: "flex",
@@ -53,10 +53,13 @@ const CartPage = () => {
                   {item.title}
                 </Typography>
                 <Typography sx={{ color: "text.secondary" }}>
+                  اللون: {item.colorLabel} | القياس: {item.size}
+                </Typography>
+                <Typography sx={{ color: "text.secondary" }}>
                   {item.quantity}x{item.unitPrice} ل.س.ج
                 </Typography>
                 <Button
-                  onClick={() => handleRemoveItem(item.productId)}
+                  onClick={() => handleRemoveItem(item.productId, item.color, item.size)}
                   sx={{ color: "#b3261e", p: 0, mt: 1 }}
                 >
                   ازالة العنصر
@@ -66,7 +69,9 @@ const CartPage = () => {
             <ButtonGroup variant="outlined" sx={{ direction: "ltr" }}>
               <Button
                 sx={{ color: "#000", borderColor: "#000" }}
-                onClick={() => handleQuantity(item.productId, item.quantity - 1)}
+                onClick={() =>
+                  handleQuantity(item.productId, item.quantity - 1, item.color, item.size)
+                }
               >
                 -
               </Button>
@@ -75,7 +80,9 @@ const CartPage = () => {
               </Button>
               <Button
                 sx={{ color: "#000", borderColor: "#000" }}
-                onClick={() => handleQuantity(item.productId, item.quantity + 1)}
+                onClick={() =>
+                  handleQuantity(item.productId, item.quantity + 1, item.color, item.size)
+                }
               >
                 +
               </Button>

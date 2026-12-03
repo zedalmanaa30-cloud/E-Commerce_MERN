@@ -5,6 +5,8 @@ const cartStatusEnum = ["active","completed"] ;
 
 export interface ICartItem {
     product:IProduct;
+    color:string;
+    size:string;
     unitPrice:number;
     quantity:number;
 
@@ -18,6 +20,8 @@ export interface ICart extends Document {
 
 const cartItemSchema:Schema = new Schema<ICartItem>({
     product:{type:Schema.Types.ObjectId,ref:"Product",required:true},
+    color:{type:String,required:true},
+    size:{type:String,required:true},
     unitPrice:{type:Number,required:true},
     quantity:{type:Number,required:true,default:1}
 })

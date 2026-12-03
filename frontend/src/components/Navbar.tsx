@@ -18,7 +18,7 @@ function Navbar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { cartItems } = useCart();
-  const { username, isAuthenticated, logout } = useAuth();
+  const { username, isAuthenticated, isAdmin, logout } = useAuth();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -40,6 +40,10 @@ function Navbar() {
   };
   const handleOrders = () => {
     navigate("/my-orders");
+    handleCloseUserMenu();
+  };
+  const handleAdminOrders = () => {
+    navigate("/admin/orders");
     handleCloseUserMenu();
   };
 
@@ -98,6 +102,11 @@ function Navbar() {
                     <MenuItem onClick={handleOrders}>
                       <Typography sx={{ textAlign: "center" }}>طلباتي</Typography>
                     </MenuItem>
+                    {isAdmin && (
+                      <MenuItem onClick={handleAdminOrders}>
+                        <Typography sx={{ textAlign: "center" }}>إدارة الطلبات</Typography>
+                      </MenuItem>
+                    )}
                     <MenuItem onClick={handleLogout}>
                       <Typography sx={{ textAlign: "center" }}>تسجيل خروج</Typography>
                     </MenuItem>

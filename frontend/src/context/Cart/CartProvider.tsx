@@ -27,13 +27,28 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
       }
       const cart = await response.json();
       const cartItemsMapped = cart.items.map(
-        ({ product, quantity, unitPrice }: { product: any; quantity: number; unitPrice: number }) => ({
+        ({
+          product,
+          quantity,
+          unitPrice,
+          color,
+          size,
+        }: {
+          product: any;
+          quantity: number;
+          unitPrice: number;
+          color: string;
+          size: string;
+        }) => ({
           productId: product._id,
           title: product.title,
           unitPrice,
-          image: product.image,
+          image: product.images?.[color],
           quantity,
-          
+          color,
+          colorLabel:
+            product.colors?.find((c: any) => c.key === color)?.label ?? color,
+          size,
         }),
       );
       setCartItems([...cartItemsMapped]);
@@ -41,7 +56,7 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
     };
     fetchCart();
   }, [token]);
-  const addItemToCart = async (productId: string) => {
+  const addItemToCart = async (productId: string, color: string, size: string) => {
     try {
       const response = await fetch(`${BASE_URL}/cart/items`, {
         method: "POST",
@@ -52,6 +67,8 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
         body: JSON.stringify({
           productId,
           quantity: 1,
+          color,
+          size,
         }),
       });
       if (!response.ok) {
@@ -67,16 +84,24 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
           product,
           quantity,
           unitPrice,
+          color,
+          size,
         }: {
           product: any;
           quantity: number;
           unitPrice: number;
+          color: string;
+          size: string;
         }) => ({
           productId: product._id,
           title: product.title,
           unitPrice,
-          image: product.image,
+          image: product.images?.[color],
           quantity,
+          color,
+          colorLabel:
+            product.colors?.find((c: any) => c.key === color)?.label ?? color,
+          size,
         }),
       );
       setCartItems([...cartItemsMapped]);
@@ -85,7 +110,12 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
       setError("An error occurred while adding item to cart");
     }
   };
-  const updateItemInCart = async (productId: string, quantity: number) => {
+  const updateItemInCart = async (
+    productId: string,
+    quantity: number,
+    color: string,
+    size: string,
+  ) => {
     try {
       const response = await fetch(`${BASE_URL}/cart/items`, {
         method: "PUT",
@@ -96,6 +126,8 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
         body: JSON.stringify({
           productId,
           quantity,
+          color,
+          size,
         }),
       });
       if (!response.ok) {
@@ -111,16 +143,24 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
           product,
           quantity,
           unitPrice,
+          color,
+          size,
         }: {
           product: any;
           quantity: number;
           unitPrice: number;
+          color: string;
+          size: string;
         }) => ({
           productId: product._id,
           title: product.title,
           unitPrice,
-          image: product.image,
+          image: product.images?.[color],
           quantity,
+          color,
+          colorLabel:
+            product.colors?.find((c: any) => c.key === color)?.label ?? color,
+          size,
         }),
       );
       setCartItems([...cartItemsMapped]);
@@ -129,14 +169,21 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
       setError("An error occurred while updating item in cart");
     }
   };
-  const removeItemFromCart = async (productId: string) => {
+  const removeItemFromCart = async (
+    productId: string,
+    color: string,
+    size: string,
+  ) => {
     try {
-      const response = await fetch(`${BASE_URL}/cart/items/${productId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${BASE_URL}/cart/items/${productId}?color=${encodeURIComponent(color)}&size=${encodeURIComponent(size)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      });
+      );
       if (!response.ok) {
         setError("Failed to remove item from cart");
         return;
@@ -150,16 +197,24 @@ const CartProvider: FC<PropsWithChildren> = ({ children }) => {
           product,
           quantity,
           unitPrice,
+          color,
+          size,
         }: {
           product: any;
           quantity: number;
           unitPrice: number;
+          color: string;
+          size: string;
         }) => ({
           productId: product._id,
           title: product.title,
           unitPrice,
-          image: product.image,
+          image: product.images?.[color],
           quantity,
+          color,
+          colorLabel:
+            product.colors?.find((c: any) => c.key === color)?.label ?? color,
+          size,
         }),
       );
       setCartItems([...cartItemsMapped]);
