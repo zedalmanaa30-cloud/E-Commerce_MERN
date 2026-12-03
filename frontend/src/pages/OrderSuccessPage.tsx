@@ -18,7 +18,7 @@ const OrderSuccessPage = () => {
           gap: 2,
         }}
       >
-        <CheckCircleOutlineOutlined sx={{ fontSize: 90, color: "#000" }} />
+        <CheckCircleOutlineOutlined sx={{ fontSize: 90, color: "#ff69b4" }} />
 
         <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.8 }}>
           تم استلام طلبك، سيتم التدقيق عليه وإخبارك في أسرع وقت
@@ -28,7 +28,7 @@ const OrderSuccessPage = () => {
           variant="contained"
           fullWidth
           size="large"
-          sx={{ bgcolor: "#000", borderRadius: 10, "&:hover": { bgcolor: "#333" } }}
+          sx={{ bgcolor: "#ff69b4", borderRadius: 10, "&:hover": { bgcolor: "#e0509c" } }}
           onClick={() => (window.location.href = "/")}
         >
           تم

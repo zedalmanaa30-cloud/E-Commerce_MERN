@@ -26,11 +26,11 @@ import {
 
 const card = {
   bgcolor: "#fff",
-  border: "1px solid #ececec",
+  border: "1px solid #ffd9ec",
   borderRadius: 3,
   p: 2.5,
 };
-const radioColor = { "&.Mui-checked": { color: "#000" } };
+const radioColor = { "&.Mui-checked": { color: "#ff69b4" } };
 
 const CheckoutPage = () => {
   const { token } = useAuth();
@@ -141,7 +141,7 @@ const CheckoutPage = () => {
   );
 
   return (
-    <Box sx={{ bgcolor: "#f6f5f3" }}>
+    <Box sx={{ bgcolor: "#ffffff" }}>
       <Container fixed sx={{ pt: 5 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, mb: 3 }}>
           إتمام عملية الشراء
@@ -181,7 +181,7 @@ const CheckoutPage = () => {
 
         <Box sx={{ ...card }}>
           <FormControl component="fieldset" error={!!errors.orderType}>
-            <FormLabel component="legend" sx={{ color: "#000", fontWeight: 700 }}>
+            <FormLabel component="legend" sx={{ color: "#ff69b4", fontWeight: 700 }}>
               اختيار كيفية استلام الطلب
             </FormLabel>
             <RadioGroup
@@ -277,7 +277,7 @@ const CheckoutPage = () => {
           size="large"
           fullWidth={true}
           onClick={handleConfirmOrder}
-          sx={{ mt: 2, bgcolor: "#000", borderRadius: 10, py: 1.5, "&:hover": { bgcolor: "#333" } }}
+          sx={{ mt: 2, bgcolor: "#ff69b4", borderRadius: 10, py: 1.5, "&:hover": { bgcolor: "#e0509c" } }}
         >
           تأكيد الطلب
         </Button>

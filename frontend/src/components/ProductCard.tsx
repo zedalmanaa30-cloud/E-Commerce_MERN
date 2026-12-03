@@ -117,7 +117,7 @@ export default function ProductCard({
       <Card elevation={0} sx={{ width: "100%", bgcolor: "transparent", borderRadius: 3 }}>
         <Box
           onClick={() => setOpen(true)}
-          sx={{ cursor: "pointer", overflow: "hidden", borderRadius: 3, bgcolor: "#eee" }}
+          sx={{ cursor: "pointer", overflow: "hidden", borderRadius: 3, bgcolor: "#ffe6f3" }}
         >
           <CardMedia
             component="img"
@@ -140,11 +140,11 @@ export default function ProductCard({
             onClick={() => setOpen(true)}
             sx={{
               mt: 1.5,
-              bgcolor: "#000",
+              bgcolor: "#ff69b4",
               color: "#fff",
               borderRadius: 10,
               py: 1,
-              "&:hover": { bgcolor: "#333" },
+              "&:hover": { bgcolor: "#e0509c" },
             }}
           >
             اضافة الى العربة
@@ -156,11 +156,11 @@ export default function ProductCard({
               onClick={openEdit}
               sx={{
                 mt: 1,
-                color: "#000",
-                borderColor: "#000",
+                color: "#ff69b4",
+                borderColor: "#ff69b4",
                 borderRadius: 10,
                 py: 1,
-                "&:hover": { borderColor: "#000", bgcolor: "#f0f0f0" },
+                "&:hover": { borderColor: "#ff69b4", bgcolor: "#ffe6f3" },
               }}
             >
               تعديل المنتج
@@ -225,7 +225,7 @@ export default function ProductCard({
                       bgcolor: c.hex,
                       cursor: "pointer",
                       border: "1px solid #ccc",
-                      outline: color === c.key ? "2px solid #000" : "none",
+                      outline: color === c.key ? "2px solid #ff69b4" : "none",
                       outlineOffset: 3,
                     }}
                   />
@@ -244,10 +244,10 @@ export default function ProductCard({
                     sx={{
                       minWidth: 56,
                       borderRadius: 2,
-                      color: size === s ? "#fff" : "#000",
-                      bgcolor: size === s ? "#000" : "transparent",
-                      borderColor: "#000",
-                      "&:hover": { bgcolor: size === s ? "#000" : "#f0f0f0", borderColor: "#000" },
+                      color: size === s ? "#fff" : "#ff69b4",
+                      bgcolor: size === s ? "#ff69b4" : "transparent",
+                      borderColor: "#ff69b4",
+                      "&:hover": { bgcolor: size === s ? "#ff69b4" : "#ffe6f3", borderColor: "#ff69b4" },
                     }}
                   >
                     {s}
@@ -263,10 +263,10 @@ export default function ProductCard({
               onClick={handleAdd}
               sx={{
                 mt: "auto",
-                bgcolor: "#000",
+                bgcolor: "#ff69b4",
                 borderRadius: 10,
                 py: 1.5,
-                "&:hover": { bgcolor: "#333" },
+                "&:hover": { bgcolor: "#e0509c" },
               }}
             >
               {color && size ? "اضافة الى العربة" : "اختر اللون والقياس"}
@@ -323,14 +323,14 @@ export default function ProductCard({
             />
           </DialogContent>
           <DialogActions sx={{ p: 3, pt: 1, gap: 1 }}>
-            <Button onClick={() => setEditOpen(false)} disabled={saving} sx={{ color: "#000" }}>
+            <Button onClick={() => setEditOpen(false)} disabled={saving} sx={{ color: "#ff69b4" }}>
               إلغاء
             </Button>
             <Button
               variant="contained"
               onClick={handleSave}
               disabled={saving}
-              sx={{ bgcolor: "#000", borderRadius: 10, px: 4, "&:hover": { bgcolor: "#333" } }}
+              sx={{ bgcolor: "#ff69b4", borderRadius: 10, px: 4, "&:hover": { bgcolor: "#e0509c" } }}
             >
               {saving ? "جار الحفظ..." : "حفظ التعديلات"}
             </Button>

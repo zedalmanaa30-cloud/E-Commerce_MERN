@@ -32,9 +32,9 @@ const HomePage = () => {
   }
   return (
     <>
-      <Box sx={{ bgcolor: "#f6f5f3", pt: 6 }}>
+      <Box sx={{ bgcolor: "#ffffff", pt: 6 }}>
         <Container maxWidth="xl">
-          <Typography variant="h5" sx={{ fontWeight: 800, mb: 3 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, mb: 3 ,color:"#ff69b4" }}>
             وصل حديثا
           </Typography>
           <Grid container spacing={{ xs: 2, md: 3 }}>

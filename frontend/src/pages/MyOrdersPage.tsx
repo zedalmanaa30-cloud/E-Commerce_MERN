@@ -10,7 +10,7 @@ const MyOrdersPage = () => {
     getMyOrders();
   }, []);
   return (
-    <Box sx={{ bgcolor: "#f6f5f3" }}>
+    <Box sx={{ bgcolor: "#ffffff" }}>
       <Container
         fixed
         sx={{ pt: 5, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
@@ -27,7 +27,7 @@ const MyOrdersPage = () => {
           <Box
             key={order._id}
             sx={{
-              border: "1px solid #ececec",
+              border: "1px solid #ffd9ec",
               bgcolor: "#fff",
               p: 2.5,
               borderRadius: 3,

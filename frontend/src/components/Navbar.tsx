@@ -48,7 +48,18 @@ function Navbar() {
   };
 
   return (
-    <AppBar position="static" elevation={0} sx={{ bgcolor: "#000", color: "#fff" }}>
+    <AppBar
+      position="static"
+      elevation={0}
+      sx={{
+        bgcolor: "#ff69b4",
+        color: "#fff",
+        // حواف سفلية دائرية للمساحة الممتدة تحت الناف بار
+        borderBottomLeftRadius: { xs: 28, md: pathname === "/" ? 56 : 28 },
+        borderBottomRightRadius: { xs: 28, md: pathname === "/" ? 56 : 28 },
+        boxShadow: "0 10px 30px rgba(255, 105, 180, 0.3)",
+      }}
+    >
       <Container maxWidth="xl">
         <Toolbar disableGutters sx={{ minHeight: 76 }}>
           <Box
@@ -72,7 +83,12 @@ function Navbar() {
 
             <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2.5 }}>
               <IconButton aria-label="العربة" onClick={handleCart}>
-                <Badge badgeContent={cartItems.length} color="secondary">
+                <Badge
+                  badgeContent={cartItems.length}
+                  sx={{
+                    "& .MuiBadge-badge": { bgcolor: "#fff", color: "#ff69b4", fontWeight: 700 },
+                  }}
+                >
                   <ShoppingCart sx={{ color: "#fff" }} />
                 </Badge>
               </IconButton>
@@ -84,7 +100,7 @@ function Navbar() {
                   <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                     <Avatar
                       alt={username || ""}
-                      sx={{ bgcolor: "#fff", color: "#000", fontWeight: 700 }}
+                      sx={{ bgcolor: "#fff", color: "#ff69b4", fontWeight: 700 }}
                     >
                       {(username || "?").charAt(0).toUpperCase()}
                     </Avatar>
@@ -121,7 +137,7 @@ function Navbar() {
                     borderColor: "#fff",
                     borderRadius: 10,
                     px: 3,
-                    "&:hover": { bgcolor: "#fff", color: "#000", borderColor: "#fff" },
+                    "&:hover": { bgcolor: "#fff", color: "#ff69b4", borderColor: "#fff" },
                   }}
                 >
                   تسجيل دخول
@@ -146,7 +162,7 @@ function Navbar() {
             </Typography>
             <Typography
               sx={{
-                color: "#b5b5b5",
+                color: "rgba(255,255,255,0.85)",
                 mt: 2.5,
                 maxWidth: 540,
                 fontSize: { xs: 15, md: 18 },

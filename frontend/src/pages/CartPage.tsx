@@ -7,11 +7,11 @@ import Footer from "../components/Footer";
 
 const card = {
   bgcolor: "#fff",
-  border: "1px solid #ececec",
+  border: "1px solid #ffd9ec",
   borderRadius: 3,
   p: 2.5,
 };
-const blackBtn = { bgcolor: "#000", color: "#fff", borderRadius: 10, px: 4, "&:hover": { bgcolor: "#333" } };
+const primaryBtn = { bgcolor: "#ff69b4", color: "#fff", borderRadius: 10, px: 4, "&:hover": { bgcolor: "#e0509c" } };
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -68,18 +68,18 @@ const CartPage = () => {
             </Box>
             <ButtonGroup variant="outlined" sx={{ direction: "ltr" }}>
               <Button
-                sx={{ color: "#000", borderColor: "#000" }}
+                sx={{ color: "#ff69b4", borderColor: "#ff69b4" }}
                 onClick={() =>
                   handleQuantity(item.productId, item.quantity - 1, item.color, item.size)
                 }
               >
                 -
               </Button>
-              <Button disabled sx={{ color: "#000 !important", borderColor: "#000 !important" }}>
+              <Button disabled sx={{ color: "#ff69b4 !important", borderColor: "#ff69b4 !important" }}>
                 {item.quantity}
               </Button>
               <Button
-                sx={{ color: "#000", borderColor: "#000" }}
+                sx={{ color: "#ff69b4", borderColor: "#ff69b4" }}
                 onClick={() =>
                   handleQuantity(item.productId, item.quantity + 1, item.color, item.size)
                 }
@@ -104,7 +104,7 @@ const CartPage = () => {
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
           القيمة الكلية: {totalAmount}
         </Typography>
-        <Button variant="contained" size="large" sx={blackBtn} onClick={() => navigate("/checkout")}>
+        <Button variant="contained" size="large" sx={primaryBtn} onClick={() => navigate("/checkout")}>
           اتمام عملية الشراء
         </Button>
       </Box>
@@ -112,7 +112,7 @@ const CartPage = () => {
   );
 
   return (
-    <Box sx={{ bgcolor: "#f6f5f3" }}>
+    <Box sx={{ bgcolor: "#ffffff" }}>
       <Container fixed sx={{ pt: 5, minHeight: "60vh" }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
           <Typography variant="h4" sx={{ fontWeight: 800 }}>
@@ -131,7 +131,7 @@ const CartPage = () => {
             <Typography variant="h6" sx={{ mb: 2 }}>
               العربة فارغة
             </Typography>
-            <Button sx={blackBtn} variant="contained" onClick={() => navigate("/")}>
+            <Button sx={primaryBtn} variant="contained" onClick={() => navigate("/")}>
               تصفح المنتجات
             </Button>
           </Box>

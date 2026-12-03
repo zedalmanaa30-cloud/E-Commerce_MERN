@@ -64,12 +64,12 @@ const LoginPage = () => {
     }
   };
   return (
-    <Box sx={{ bgcolor: "#f6f5f3" }}>
+    <Box sx={{ bgcolor: "#ffffff" }}>
       <Container maxWidth="xs" sx={{ py: 8, minHeight: "65vh" }}>
         <Box
           sx={{
             bgcolor: "#fff",
-            border: "1px solid #ececec",
+            border: "1px solid #ffd9ec",
             borderRadius: 4,
             p: { xs: 3, md: 4 },
             display: "flex",
@@ -103,11 +103,11 @@ const LoginPage = () => {
             onClick={onSubmit}
             variant="contained"
             size="large"
-            sx={{ bgcolor: "#000", borderRadius: 10, py: 1.3, "&:hover": { bgcolor: "#333" } }}
+            sx={{ bgcolor: "#ff69b4", borderRadius: 10, py: 1.3, "&:hover": { bgcolor: "#e0509c" } }}
           >
             تسجيل الدخول
           </Button>
-          <Button onClick={() => navigate("/register")} sx={{ color: "#000" }}>
+          <Button onClick={() => navigate("/register")} sx={{ color: "#ff69b4" }}>
             ليس لديك حساب؟ انشاء حساب
           </Button>
         </Box>

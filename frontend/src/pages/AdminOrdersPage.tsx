@@ -33,7 +33,7 @@ interface Order {
 
 const card = {
   bgcolor: "#fff",
-  border: "1px solid #ececec",
+  border: "1px solid #ffd9ec",
   borderRadius: 3,
   p: 2.5,
 };
@@ -218,7 +218,7 @@ const AdminOrdersPage = () => {
   };
 
   return (
-    <Box sx={{ bgcolor: "#f6f5f3" }}>
+    <Box sx={{ bgcolor: "#ffffff" }}>
       <Container
         fixed
         sx={{ pt: 5, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
@@ -229,7 +229,7 @@ const AdminOrdersPage = () => {
 
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-            <CircularProgress sx={{ color: "#000" }} />
+            <CircularProgress sx={{ color: "#ff69b4" }} />
           </Box>
         ) : orders.length === 0 ? (
           <Typography color="text.secondary">لا توجد طلبات حتى الآن</Typography>
