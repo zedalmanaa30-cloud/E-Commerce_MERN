@@ -71,7 +71,7 @@ export default function ProductCard({
             image={cardImage}
             sx={{
               aspectRatio: "3 / 4",
-              objectFit: "cover",
+              objectFit: "contain",
               transition: "transform .4s",
               "&:hover": { transform: "scale(1.04)" },
             }}
@@ -150,9 +150,9 @@ export default function ProductCard({
             alt={title}
             sx={{
               width: { xs: "100%", md: "50%" },
-              aspectRatio: { xs: "4 / 5", md: "auto" },
-              maxHeight: { xs: "46vh", md: "none" },
-              objectFit: "cover",
+              height: { xs: "52vh", md: "auto" },
+              maxHeight: { md: "80vh" },
+              objectFit: "contain",
               bgcolor: "#eee",
               flexShrink: 0,
             }}
