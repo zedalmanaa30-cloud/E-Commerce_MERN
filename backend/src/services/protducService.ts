@@ -64,7 +64,7 @@ export const seedInitialProducts = async () => {
             stock:10
         },
         {
-            title:'بنطال',
+            title:'طقم',
             description:'طقم مخمل بخامة رائعة',
             images:{
                 grey:'https://scontent-ams4-1.xx.fbcdn.net/v/t39.99422-6/887924410_3563834557122530_7088915481057972974_n.png?stp=dst-jpg_tt6&cstp=mx896x1200&ctp=s590x590&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=2BFsaIe2uUkQ7kNvwFbaqdf&_nc_oc=Adr3wxnY0s_RMp0GXhRhAuH6FZ6b4RIPUT1oc8F_-s28PjUSMZ27zbTJjcWTCgZHg84&_nc_zt=14&_nc_ht=scontent-ams4-1.xx&_nc_gid=ahab_Vz0WcFsQirIwPfx-w&_nc_ss=7b3a8&oh=00_AQUMstqUvIoFO449y7f4WsR-c2HNSf8-KRUQWW_hNJyRVw&oe=6B199D99',
@@ -80,8 +80,8 @@ export const seedInitialProducts = async () => {
             stock:10
         },
         {
-            title:'بيجامة',
-            description:'بيجامة واسعة مريحة للارتداء اليومي',
+            title:'قميص',
+            description:'قميص وكنزة',
             images:{
                 grey:'https://scontent-ams2-1.xx.fbcdn.net/v/t39.99422-6/865041133_2545732562592384_8154710847302362716_n.png?stp=dst-jpg_tt6&cstp=mx848x1264&ctp=s848x1264&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=MXv-vf8fhUgQ7kNvwFmMf3E&_nc_oc=AdoBMycoOzPSA7GtZDuscRFXoPlOa8q2jaqwP24doYn3l7Ijb9d8LEP9D-lkZRRiKIs&_nc_zt=14&_nc_ht=scontent-ams2-1.xx&_nc_gid=D1pFJVT0C9nwZUqiVLVhbQ&_nc_ss=7b3a8&oh=00_AQVbZGKAGFyBdCsfGo-ZRyCMBpoM_cVcltMHDQwzyHU_Sg&oe=6B199B1B',
                 white:'https://scontent-ams2-1.xx.fbcdn.net/v/t39.99422-6/864542627_1002499432884226_4988416004101876228_n.png?stp=dst-jpg_tt6&cstp=mx848x1264&ctp=s848x1264&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=ELn22hGNOw4Q7kNvwFzN7pY&_nc_oc=AdqxHk5g95dQUNjVZmvByKdILB8mkD16SnswQ9OW_d_AAB4DdMZ5Ee1Wy91ennwcq_k&_nc_zt=14&_nc_ht=scontent-ams2-1.xx&_nc_gid=A7FDY0ypzHak4tFqipJRXQ&_nc_ss=7b3a8&oh=00_AQW9QF1BhEaODd9S6_fu-8RlTT15n2VjdSJnfuVEmzLbJA&oe=6B19A029'
