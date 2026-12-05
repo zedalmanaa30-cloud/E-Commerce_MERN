@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
 import Box from "@mui/material/Box";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import CloseIcon from "@mui/icons-material/Close";
 import { useCart } from "../context/Cart/CartContext";
 import type { Product } from "../types/product";
@@ -25,6 +26,9 @@ export default function ProductCard({
   const [open, setOpen] = useState(false);
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
+  // compact: تخطيط عمودي مع شريط سفلي ثابت للزر، phone: المودال بملء الشاشة
+  const compact = useMediaQuery("(max-width:899.95px)");
+  const phone = useMediaQuery("(max-width:599.95px)");
 
   const cardImage = images?.[colors?.[0]?.key] ?? Object.values(images ?? {})[0];
   const modalImage = images?.[color] ?? cardImage;
@@ -34,6 +38,25 @@ export default function ProductCard({
     addItemToCart(_id, color, size);
     setOpen(false);
   };
+
+  const addButton = (
+    <Button
+      variant="contained"
+      size="large"
+      fullWidth
+      disabled={!color || !size}
+      onClick={handleAdd}
+      sx={{
+        mt: { md: "auto" },
+        bgcolor: brand.ink,
+        borderRadius: 10,
+        py: 1.5,
+        "&:hover": { bgcolor: brand.inkHover },
+      }}
+    >
+      {color && size ? "اضافة الى العربة" : "اختر اللون والقياس"}
+    </Button>
+  );
 
   return (
     <>
@@ -55,8 +78,10 @@ export default function ProductCard({
           />
         </Box>
         <CardContent sx={{ px: 0.5, pb: 0 }}>
-          <Typography sx={{ fontWeight: 700 }}>{title}</Typography>
-          <Typography sx={{ color: "text.secondary", mt: 0.5 }}>{price} ل.س.ج</Typography>
+          <Typography sx={{ fontWeight: 700, fontSize: { xs: 15, sm: 16 } }}>{title}</Typography>
+          <Typography sx={{ color: "text.secondary", mt: 0.5, fontSize: { xs: 14, sm: 16 } }}>
+            {price} ل.س.ج
+          </Typography>
           <Button
             variant="contained"
             fullWidth
@@ -67,6 +92,7 @@ export default function ProductCard({
               color: "#fff",
               borderRadius: 10,
               py: 1,
+              fontSize: { xs: 13, sm: 14 },
               "&:hover": { bgcolor: brand.inkHover },
             }}
           >
@@ -80,32 +106,71 @@ export default function ProductCard({
         onClose={() => setOpen(false)}
         fullWidth
         maxWidth="md"
-        slotProps={{ paper: { sx: { borderRadius: 4, overflow: "hidden" } } }}
+        fullScreen={phone}
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: phone ? 0 : 4,
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+            },
+          },
+        }}
       >
         <IconButton
           onClick={() => setOpen(false)}
           aria-label="إغلاق"
-          sx={{ position: "absolute", top: 8, left: 8, bgcolor: "#fff", zIndex: 1 }}
+          sx={{
+            position: "absolute",
+            top: 8,
+            left: 8,
+            bgcolor: "#fff",
+            zIndex: 2,
+            boxShadow: 1,
+            "&:hover": { bgcolor: "#f0f0f0" },
+          }}
         >
           <CloseIcon />
         </IconButton>
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" } }}>
+
+        {/* منطقة التمرير: الصورة والتفاصيل */}
+        <Box
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: { xs: "column", md: "row" },
+          }}
+        >
           <Box
             component="img"
             src={modalImage}
             alt={title}
             sx={{
               width: { xs: "100%", md: "50%" },
-              maxHeight: { xs: 360, md: "none" },
+              aspectRatio: { xs: "4 / 5", md: "auto" },
+              maxHeight: { xs: "46vh", md: "none" },
               objectFit: "cover",
+              bgcolor: "#eee",
+              flexShrink: 0,
             }}
           />
-          <Box sx={{ p: { xs: 3, md: 5 }, flex: 1, display: "flex", flexDirection: "column", gap: 2.5 }}>
+          <Box
+            sx={{
+              p: { xs: 2.5, md: 5 },
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: 2.5,
+            }}
+          >
             <Box>
-              <Typography variant="h5" sx={{ fontWeight: 800 }}>
+              <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: 22, md: 24 } }}>
                 {title}
               </Typography>
-              <Typography variant="h6" sx={{ mt: 0.5 }}>
+              <Typography variant="h6" sx={{ mt: 0.5, fontSize: { xs: 17, md: 20 } }}>
                 {price} ل.س.ج
               </Typography>
             </Box>
@@ -117,7 +182,7 @@ export default function ProductCard({
               <Typography sx={{ fontWeight: 700, mb: 1 }}>
                 اللون {selectedColor && `: ${selectedColor.label}`}
               </Typography>
-              <Box sx={{ display: "flex", gap: 1.5 }}>
+              <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
                 {colors?.map((c) => (
                   <Box
                     key={c.key}
@@ -125,8 +190,8 @@ export default function ProductCard({
                     aria-label={c.label}
                     onClick={() => setColor(c.key)}
                     sx={{
-                      width: 38,
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       borderRadius: "50%",
                       bgcolor: c.hex,
                       cursor: "pointer",
@@ -149,11 +214,15 @@ export default function ProductCard({
                     variant={size === s ? "contained" : "outlined"}
                     sx={{
                       minWidth: 56,
+                      minHeight: 44,
                       borderRadius: 2,
                       color: size === s ? "#fff" : brand.ink,
                       bgcolor: size === s ? brand.ink : "transparent",
                       borderColor: brand.ink,
-                      "&:hover": { bgcolor: size === s ? brand.ink : "#f0f0f0", borderColor: brand.ink },
+                      "&:hover": {
+                        bgcolor: size === s ? brand.ink : "#f0f0f0",
+                        borderColor: brand.ink,
+                      },
                     }}
                   >
                     {s}
@@ -162,23 +231,25 @@ export default function ProductCard({
               </Box>
             </Box>
 
-            <Button
-              variant="contained"
-              size="large"
-              disabled={!color || !size}
-              onClick={handleAdd}
-              sx={{
-                mt: "auto",
-                bgcolor: brand.ink,
-                borderRadius: 10,
-                py: 1.5,
-                "&:hover": { bgcolor: brand.inkHover },
-              }}
-            >
-              {color && size ? "اضافة الى العربة" : "اختر اللون والقياس"}
-            </Button>
+            {/* على الشاشات الكبيرة يبقى الزر داخل عمود التفاصيل */}
+            {!compact && addButton}
           </Box>
         </Box>
+
+        {/* على الجوال والتابلت: شريط سفلي ثابت لا يختفي مع التمرير */}
+        {compact && (
+          <Box
+            sx={{
+              flexShrink: 0,
+              p: 2,
+              pb: "calc(16px + env(safe-area-inset-bottom))",
+              borderTop: `1px solid ${brand.border}`,
+              bgcolor: "#fff",
+            }}
+          >
+            {addButton}
+          </Box>
+        )}
       </Dialog>
     </>
   );

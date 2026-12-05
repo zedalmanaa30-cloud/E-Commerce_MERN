@@ -13,9 +13,9 @@ const MyOrdersPage = () => {
     <Box sx={{ bgcolor: brand.pageBg }}>
       <Container
         fixed
-        sx={{ pt: 5, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
+        sx={{ pt: { xs: 3, md: 5 }, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
       >
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, fontSize: { xs: 24, md: 34 } }}>
           طلباتي
         </Typography>
 
@@ -29,7 +29,7 @@ const MyOrdersPage = () => {
             sx={{
               border: `1px solid ${brand.border}`,
               bgcolor: "#fff",
-              p: 2.5,
+              p: { xs: 2, sm: 2.5 },
               borderRadius: 3,
               display: "flex",
               flexDirection: "column",
@@ -44,14 +44,14 @@ const MyOrdersPage = () => {
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
               {order.orderItems.map((item: any) => (
-                <Box key={item._id} sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <Box key={item._id} sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2 } }}>
                   <Box
                     component="img"
                     src={item.productImage}
                     sx={{ width: 64, height: 80, objectFit: "cover", borderRadius: 2 }}
                   />
-                  <Typography sx={{ flexGrow: 1 }}>{item.productTitle}</Typography>
-                  <Typography color="text.secondary">
+                  <Typography sx={{ flexGrow: 1, minWidth: 0 }}>{item.productTitle}</Typography>
+                  <Typography color="text.secondary" sx={{ whiteSpace: "nowrap", fontSize: { xs: 13, sm: 16 } }}>
                     {item.quantity}x{item.unitPrice} ل.س.ج
                   </Typography>
                 </Box>

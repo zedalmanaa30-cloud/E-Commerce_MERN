@@ -10,7 +10,7 @@ const card = {
   bgcolor: "#fff",
   border: `1px solid ${brand.border}`,
   borderRadius: 3,
-  p: 2.5,
+  p: { xs: 2, sm: 2.5 },
 };
 const blackBtn = { bgcolor: brand.ink, color: "#fff", borderRadius: 10, px: 4, "&:hover": { bgcolor: brand.inkHover } };
 
@@ -43,13 +43,13 @@ const CartPage = () => {
               gap: 2,
             }}
           >
-            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2 }}>
+            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2, minWidth: 0, flex: "1 1 220px" }}>
               <Box
                 component="img"
                 src={item.image}
-                sx={{ width: 100, height: 130, objectFit: "cover", borderRadius: 2 }}
+                sx={{ width: { xs: 80, sm: 100 }, height: { xs: 104, sm: 130 }, objectFit: "cover", borderRadius: 2, flexShrink: 0 }}
               />
-              <Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   {item.title}
                 </Typography>
@@ -102,10 +102,10 @@ const CartPage = () => {
           mt: 3,
         }}
       >
-        <Typography variant="h5" sx={{ fontWeight: 800 }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: 19, sm: 24 } }}>
           القيمة الكلية: {totalAmount}
         </Typography>
-        <Button variant="contained" size="large" sx={blackBtn} onClick={() => navigate("/checkout")}>
+        <Button variant="contained" size="large" sx={{ ...blackBtn, width: { xs: "100%", sm: "auto" } }} onClick={() => navigate("/checkout")}>
           اتمام عملية الشراء
         </Button>
       </Box>
@@ -114,9 +114,9 @@ const CartPage = () => {
 
   return (
     <Box sx={{ bgcolor: brand.pageBg }}>
-      <Container fixed sx={{ pt: 5, minHeight: "60vh" }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>
+      <Container fixed sx={{ pt: { xs: 3, md: 5 }, minHeight: "60vh" }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 3 }}>
+          <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: 24, md: 34 } }}>
             عربة التسوق
           </Typography>
           {cartItems.length > 0 && (

@@ -32,7 +32,7 @@ const HomePage = () => {
   }
   return (
     <>
-      <Box sx={{ bgcolor: brand.pageBg, pt: 6 }}>
+      <Box sx={{ bgcolor: brand.pageBg, pt: { xs: 3, md: 6 } }}>
         <Container maxWidth="xl">
           <Typography variant="h5" sx={{ fontWeight: 800, mb: 3 }}>
             وصل حديثا

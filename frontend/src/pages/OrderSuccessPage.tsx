@@ -6,6 +6,8 @@ const OrderSuccessPage = () => {
   return (
     <Dialog
       open={true}
+      fullWidth
+      maxWidth="xs"
       slotProps={{
         paper: { sx: { borderRadius: 4, p: 2, maxWidth: 420 } },
       }}

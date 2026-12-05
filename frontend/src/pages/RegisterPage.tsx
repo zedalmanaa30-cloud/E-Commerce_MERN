@@ -73,7 +73,7 @@ const RegisterPage = () => {
   };
   return (
     <Box sx={{ bgcolor: brand.pageBg }}>
-      <Container maxWidth="xs" sx={{ py: 8, minHeight: "65vh" }}>
+      <Container maxWidth="xs" sx={{ py: { xs: 4, md: 8 }, minHeight: "65vh" }}>
         <Box
           sx={{
             bgcolor: "#fff",
@@ -85,7 +85,7 @@ const RegisterPage = () => {
             gap: 2,
           }}
         >
-          <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, fontSize: { xs: 26, md: 34 } }}>
             انشاء حساب جديد
           </Typography>
           <TextField label="الاسم الاول" name="firstName" inputRef={firstNameRef} />

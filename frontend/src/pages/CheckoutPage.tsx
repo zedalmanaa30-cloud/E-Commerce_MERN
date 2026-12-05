@@ -21,7 +21,7 @@ const card = {
   bgcolor: "#fff",
   border: `1px solid ${brand.border}`,
   borderRadius: 3,
-  p: 2.5,
+  p: { xs: 2, sm: 2.5 },
 };
 const radioColor = { "&.Mui-checked": { color: brand.ink } };
 
@@ -106,7 +106,7 @@ const CheckoutPage = () => {
                 {item.colorLabel} | {item.size}
               </Typography>
             </Box>
-            <Typography sx={{ color: "text.secondary" }}>
+            <Typography sx={{ color: "text.secondary", whiteSpace: "nowrap", fontSize: { xs: 13, sm: 16 } }}>
               {item.quantity}x{item.unitPrice} ل.س.ج
             </Typography>
           </Box>
@@ -117,8 +117,8 @@ const CheckoutPage = () => {
 
   return (
     <Box sx={{ bgcolor: brand.pageBg }}>
-      <Container fixed sx={{ pt: 5 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 3 }}>
+      <Container fixed sx={{ pt: { xs: 3, md: 5 } }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 3, fontSize: { xs: 24, md: 34 } }}>
           إتمام عملية الشراء
         </Typography>
 
@@ -227,10 +227,10 @@ const CheckoutPage = () => {
             <Typography>{totalAmount}</Typography>
           </Box>
           <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-            <Typography variant="h5" sx={{ fontWeight: 800 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: 19, sm: 24 } }}>
               المجموع النهائي
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: 19, sm: 24 } }}>
               {finalTotal}
             </Typography>
           </Box>

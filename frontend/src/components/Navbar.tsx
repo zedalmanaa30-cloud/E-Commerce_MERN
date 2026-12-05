@@ -52,7 +52,7 @@ function Navbar() {
       sx={{ background: brand.headerGradient, color: "#fff" }}
     >
       <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ minHeight: 84 }}>
+        <Toolbar disableGutters sx={{ minHeight: { xs: 68, md: 84 } }}>
           <Box
             sx={{
               display: "flex",
@@ -76,7 +76,7 @@ function Navbar() {
               />
             </Button>
 
-            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2.5 }}>
+            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: { xs: 1.5, sm: 2.5 } }}>
               <IconButton aria-label="العربة" onClick={handleCart}>
                 <Badge
                   badgeContent={cartItems.length}
@@ -130,7 +130,8 @@ function Navbar() {
                     color: "#fff",
                     borderColor: "#fff",
                     borderRadius: 10,
-                    px: 3,
+                    px: { xs: 2, sm: 3 },
+                    fontSize: { xs: 13, sm: 14 },
                     "&:hover": { bgcolor: "#fff", color: brand.ink, borderColor: "#fff" },
                   }}
                 >
