@@ -59,8 +59,8 @@ router.delete('/',validateJWT,async(req:ExtendedRequest,res) =>{
 router.post('/checkout',validateJWT,async(req:ExtendedRequest,res) =>{
     try{
         const userId = req?.user?._id;
-        const {fullName,phoneNumber,address,orderType,deleveryFee,shippingFee} = req.body
-        const response = await Checkout({userId ,fullName,phoneNumber,address,orderType,deleveryFee,shippingFee})
+        const {fullName,phoneNumber,areaId,orderType} = req.body
+        const response = await Checkout({userId ,fullName,phoneNumber,areaId,orderType})
         res.status(response.statusCode).send(response.data);
     }catch(err:any){
         // أخطاء التحقق من Mongoose (مثل minlength / match) ترجع 400 برسالة واضحة

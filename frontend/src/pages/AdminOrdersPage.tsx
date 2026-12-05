@@ -5,6 +5,7 @@ import Footer from "../components/Footer";
 import FriendlyToast from "../components/FriendlyToast";
 import { BASE_URL } from "../constants/baseUrl";
 import { useAuth } from "../context/Auth/AuthContext";
+import { brand } from "../theme/brand";
 import { ORDER_STATUS, ORDER_STATUS_COLOR, type OrderStatus } from "../constants/orderStatus";
 
 interface OrderItem {
@@ -33,7 +34,7 @@ interface Order {
 
 const card = {
   bgcolor: "#fff",
-  border: "1px solid #ffd9ec",
+  border: `1px solid ${brand.border}`,
   borderRadius: 3,
   p: 2.5,
 };
@@ -45,6 +46,7 @@ const AdminOrdersPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"all" | OrderStatus>("all");
   const [toast, setToast] = useState({ open: false, message: "" });
   const showToast = (message: string) => setToast({ open: true, message });
 
@@ -54,8 +56,12 @@ const AdminOrdersPage = () => {
       const response = await fetch(`${BASE_URL}/user/admin/orders`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (response.status === 401) {
+        navigate("/login", { replace: true }); // توكن منتهي أو غير صالح
+        return;
+      }
       if (response.status === 403) {
-        navigate("/", { replace: true });
+        navigate("/", { replace: true }); // مسجّل لكن ليس أدمن
         return;
       }
       if (!response.ok) {
@@ -85,6 +91,10 @@ const AdminOrdersPage = () => {
         },
         body: JSON.stringify({ status }),
       });
+      if (response.status === 401) {
+        navigate("/login", { replace: true });
+        return;
+      }
       if (response.status === 409) {
         // تم اتخاذ قرار على هذا الطلب مسبقا (مثلا من نافذة أخرى): نحدّث الصفحة فقط
         showToast("تنبيه 😊 تم اتخاذ قرار بشأن هذا الطلب مسبقا");
@@ -103,8 +113,13 @@ const AdminOrdersPage = () => {
     }
   };
 
+  const getStatus = (o: Order) => o.status ?? ORDER_STATUS.PENDING;
+  const filteredOrders = [...orders]
+    .sort((x, y) => new Date(y.createdAt ?? 0).getTime() - new Date(x.createdAt ?? 0).getTime())
+    .filter((o) => filter === "all" || getStatus(o) === filter);
+
   const renderOrder = (order: Order) => {
-    const status = order.status ?? ORDER_STATUS.PENDING;
+    const status = getStatus(order);
     const isUpdating = updatingId === order._id;
     // القرار نهائي: بعد التأكيد أو الإلغاء يتعطل الزران ولا يمكن التراجع
     const isLocked = status !== ORDER_STATUS.PENDING;
@@ -218,23 +233,49 @@ const AdminOrdersPage = () => {
   };
 
   return (
-    <Box sx={{ bgcolor: "#ffffff" }}>
+    <Box sx={{ bgcolor: brand.pageBg }}>
       <Container
         fixed
-        sx={{ pt: 5, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
+        sx={{ pt: { xs: 3, md: 5 }, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
       >
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, fontSize: { xs: 24, md: 34 } }}>
           إدارة الطلبات
         </Typography>
 
+        {!loading && orders.length > 0 && (
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1 }}>
+            {(["all", ...Object.values(ORDER_STATUS)] as ("all" | OrderStatus)[]).map((s) => {
+              const count = s === "all" ? orders.length : orders.filter((o) => getStatus(o) === s).length;
+              const selected = filter === s;
+              return (
+                <Chip
+                  key={s}
+                  clickable
+                  onClick={() => setFilter(s)}
+                  label={`${s === "all" ? "الكل" : s} (${count})`}
+                  sx={{
+                    fontWeight: 700,
+                    bgcolor: selected ? brand.ink : "#fff",
+                    color: selected ? "#fff" : brand.ink,
+                    border: `1px solid ${brand.ink}`,
+                    "&:hover": { bgcolor: selected ? brand.inkHover : "#f0f0f0" },
+                  }}
+                />
+              );
+            })}
+          </Box>
+        )}
+
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-            <CircularProgress sx={{ color: "#ff69b4" }} />
+            <CircularProgress sx={{ color: brand.ink }} />
           </Box>
         ) : orders.length === 0 ? (
           <Typography color="text.secondary">لا توجد طلبات حتى الآن</Typography>
+        ) : filteredOrders.length === 0 ? (
+          <Typography color="text.secondary">لا توجد طلبات في هذا التصنيف</Typography>
         ) : (
-          orders.map(renderOrder)
+          filteredOrders.map(renderOrder)
         )}
       </Container>
       <Footer />

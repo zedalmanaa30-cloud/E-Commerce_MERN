@@ -3,6 +3,7 @@ import bcrypt from "bcrypt"
 import JWT from 'jsonwebtoken'
 import { isValidObjectId } from "mongoose";
 import { DEFAULT_ORDER_STATUS, OrderStatus, orderModel } from "../models/orderModel";
+import productModel from "../models/productModel";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -124,10 +125,18 @@ export const updateOrderStatus = async ({ orderId, status }: UpdateOrderStatusPa
         }
         return { data: "تم اتخاذ قرار بشأن هذا الطلب مسبقا ولا يمكن تغييره", statusCode: 409 };
     }
+    // إلغاء الطلب يعيد الكمية إلى المخزون (يحدث مرة واحدة فقط لأن القرار نهائي)
+    if (status === "ملغي") {
+        for (const item of order.orderItems) {
+            if (item.productId) {
+                await productModel.updateOne({ _id: item.productId }, { $inc: { stock: item.quantity } });
+            }
+        }
+    }
     return { data: order, statusCode: 200 };
 }
 
 const generateJWT = (data: any ) =>{
-    return JWT.sign(data,process.env.JWT_SECRET || "")
+    return JWT.sign(data,process.env.JWT_SECRET || "",{expiresIn:"30d"})
 
 }

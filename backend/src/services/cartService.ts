@@ -1,6 +1,8 @@
+import { findArea } from "../constants/areas";
 import { cartModel } from "../models/cartModel";
 import { IOrderItem, orderModel } from "../models/orderModel";
 import productModel from "../models/productModel";
+
 
 interface CreateCartForUser {
   userId: string;
@@ -193,16 +195,11 @@ interface Checkout {
   userId: string;
   fullName: string;
   phoneNumber: string;
-  address: string;
-  orderType:string;
-  deleveryFee:number;
-  shippingFee:number;
+  areaId: string;
+  orderType: string;
 }
 
-const isValidFee = (fee: unknown): fee is number =>
-  typeof fee === "number" && Number.isFinite(fee) && fee >= 0;
-
-export const Checkout = async ({ userId, fullName, phoneNumber, address ,orderType,deleveryFee,shippingFee}: Checkout) => {
+export const Checkout = async ({ userId, fullName, phoneNumber, areaId, orderType }: Checkout) => {
   // ---- التحقق من وجود القيم ونوعها ----
   if (!userId) {
     return { data: "المستخدم غير معروف", statusCode: 401 };
@@ -210,7 +207,7 @@ export const Checkout = async ({ userId, fullName, phoneNumber, address ,orderTy
   if (
     typeof fullName !== "string" ||
     typeof phoneNumber !== "string" ||
-    typeof address !== "string" ||
+    typeof areaId !== "string" ||
     typeof orderType !== "string"
   ) {
     return { data: "يرجى تعبئة جميع الحقول", statusCode: 400 };
@@ -218,14 +215,13 @@ export const Checkout = async ({ userId, fullName, phoneNumber, address ,orderTy
 
   const cleanFullName = fullName.trim();
   const cleanPhone = phoneNumber.trim();
-  const cleanAddress = address.trim();
 
-  // ---- الاسم الثلاثي: أكبر من 5 محارف ----
+  // ---- الاسم الثلاثي: 6 محارف على الأقل ----
   if (!cleanFullName) {
     return { data: "الاسم مطلوب", statusCode: 400 };
   }
-  if (cleanFullName.length <= 5) {
-    return { data: "الاسم يجب أن يكون أكبر من 5 محارف", statusCode: 400 };
+  if (cleanFullName.length < 6) {
+    return { data: "الاسم يجب ألا يقل عن 6 محارف", statusCode: 400 };
   }
 
   // ---- رقم الهاتف: 10 أرقام بالضبط ----
@@ -236,32 +232,25 @@ export const Checkout = async ({ userId, fullName, phoneNumber, address ,orderTy
     return { data: "رقم الهاتف يجب أن يتكون من 10 أرقام", statusCode: 400 };
   }
 
-  // ---- العنوان / المنطقة ----
-  if (!cleanAddress) {
-    return { data: "يرجى اختيار المنطقة", statusCode: 400 };
-  }
-
-  // ---- طريقة الاستلام ----
+  // ---- طريقة الاستلام والمنطقة: الرسوم تُحسب هنا ولا تُؤخذ من العميل ----
   if (orderType !== "توصيل" && orderType !== "شحن") {
     return { data: "طريقة الاستلام غير صالحة", statusCode: 400 };
   }
-
-  // ---- الرسوم ----
-  if (!isValidFee(deleveryFee) || !isValidFee(shippingFee)) {
-    return { data: "قيمة الرسوم غير صالحة", statusCode: 400 };
+  const area = findArea(orderType, areaId);
+  if (!area) {
+    return { data: "يرجى اختيار المنطقة", statusCode: 400 };
   }
-  if (orderType === "توصيل" && shippingFee !== 0) {
-    return { data: "رسوم الشحن غير صالحة لطلب توصيل", statusCode: 400 };
-  }
-  if (orderType === "شحن" && deleveryFee !== 0) {
-    return { data: "رسوم التوصيل غير صالحة لطلب شحن", statusCode: 400 };
-  }
+  const deleveryFee = orderType === "توصيل" ? area.fee : 0;
+  const shippingFee = orderType === "شحن" ? area.fee : 0;
 
   const cart = await getActiveCartForUser({ userId });
   if (cart.items.length === 0) {
     return { data: "العربة فارغة", statusCode: 400 };
   }
+
   const orderItems: IOrderItem[] = [];
+  const reservations: { productId: any; quantity: number; title: string }[] = [];
+  let subtotal = 0;
   for (const item of cart.items) {
     const product = await productModel.findById(item.product);
 
@@ -273,7 +262,8 @@ export const Checkout = async ({ userId, fullName, phoneNumber, address ,orderTy
       return { data: "color or size not available", statusCode: 400 };
     }
     const colorInfo = product.colors.find((c) => c.key === item.color);
-    const orderItem: IOrderItem = {
+    orderItems.push({
+      productId: product._id,
       productTitle: product.title,
       productImage,
       quantity: item.quantity,
@@ -282,24 +272,48 @@ export const Checkout = async ({ userId, fullName, phoneNumber, address ,orderTy
       color: item.color,
       colorLabel: colorInfo?.label ?? item.color,
       colorHex: colorInfo?.hex,
-    };
-    orderItems.push(orderItem);
+    });
+    // الإجمالي من نفس الأسعار المخزنة في بنود الطلب
+    subtotal += product.price * item.quantity;
+    reservations.push({ productId: product._id, quantity: item.quantity, title: product.title });
   }
 
-  const order = await orderModel.create({
-    orderItems,
-    total: cart.totalAmount + Number(deleveryFee) + Number(shippingFee),
-    fullName: cleanFullName,
-    phoneNumber: cleanPhone,
-    address: cleanAddress,
-    userId,
-    orderType,
-    deleveryFee,
-    shippingFee
+  // ---- حجز المخزون (ذري: ينجح فقط إذا الكمية متوفرة) ----
+  const reserved: { productId: any; quantity: number }[] = [];
+  const rollbackStock = async () => {
+    for (const r of reserved) {
+      await productModel.updateOne({ _id: r.productId }, { $inc: { stock: r.quantity } });
+    }
+  };
+  for (const r of reservations) {
+    const updated = await productModel.findOneAndUpdate(
+      { _id: r.productId, stock: { $gte: r.quantity } },
+      { $inc: { stock: -r.quantity } }
+    );
+    if (!updated) {
+      await rollbackStock();
+      return { data: `الكمية المطلوبة غير متوفرة للمنتج: ${r.title}`, statusCode: 400 };
+    }
+    reserved.push({ productId: r.productId, quantity: r.quantity });
+  }
 
-  });
-  await order.save();
-  cart.status = "completed";
-  await cart.save();
-  return { data: order, statusCode: 200 };
+  try {
+    const order = await orderModel.create({
+      orderItems,
+      total: subtotal + deleveryFee + shippingFee,
+      fullName: cleanFullName,
+      phoneNumber: cleanPhone,
+      address: area.name,
+      userId,
+      orderType,
+      deleveryFee,
+      shippingFee,
+    });
+    cart.status = "completed";
+    await cart.save();
+    return { data: order, statusCode: 200 };
+  } catch (err) {
+    await rollbackStock(); // فشل إنشاء الطلب: نعيد المخزون
+    throw err;
+  }
 };

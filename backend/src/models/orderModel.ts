@@ -1,4 +1,4 @@
-import mongoose,{Schema,Document,ObjectId} from "mongoose";
+import mongoose,{Schema,Document,ObjectId,Types} from "mongoose";
 
 // حالات الطلب
 export const ORDER_STATUSES = ["قيد التنفيذ","تم التأكيد","ملغي"] as const;
@@ -6,6 +6,7 @@ export type OrderStatus = typeof ORDER_STATUSES[number];
 export const DEFAULT_ORDER_STATUS: OrderStatus = "قيد التنفيذ";
 
 export interface IOrderItem {
+    productId?:Types.ObjectId | undefined; // لإرجاع المخزون عند إلغاء الطلب
     productTitle:string;
     productImage:string;
     unitPrice:number;
@@ -30,6 +31,7 @@ export interface IOrder extends Document {
     updatedAt?:Date;
 }
 const OrderItemSchema:Schema = new Schema<IOrderItem>({
+    productId:{type:Schema.Types.ObjectId,ref:"Product"},
     productTitle:{type:String,required:true},
     productImage:{type: String,required:true},
     unitPrice:{type:Number,required:true,min:0},

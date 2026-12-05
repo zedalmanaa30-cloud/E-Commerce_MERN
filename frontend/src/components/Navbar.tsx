@@ -16,11 +16,13 @@ import { useCart } from "../context/Cart/CartContext";
 import { brand } from "../theme/brand";
 import logo from "../assets/logo.png";
 
+const ADMIN_ORDERS_PATH = "/admin/orders"; // غيّره إذا كان مسار صفحة الإدارة مختلفا في الراوتر
+
 function Navbar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { cartItems } = useCart();
-  const { username, isAuthenticated, logout } = useAuth();
+  const { username, isAuthenticated, isAdmin, logout } = useAuth();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -40,10 +42,11 @@ function Navbar() {
   const handleCart = () => {
     navigate("/cart");
   };
-  const handleOrders = () => {
-    navigate("/my-orders");
-    handleCloseUserMenu();
-  };
+
+  const navLinks = [
+    ...(isAuthenticated ? [{ label: "طلباتي", path: "/my-orders" }] : []),
+    ...(isAdmin ? [{ label: "إدارة الطلبات", path: ADMIN_ORDERS_PATH }] : []),
+  ];
 
   return (
     <AppBar
@@ -75,6 +78,31 @@ function Navbar() {
                 sx={{ height: { xs: 52, md: 64 }, display: "block" }}
               />
             </Button>
+
+            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: { xs: 0.5, sm: 1.5 }, flexGrow: 1, mx: { xs: 1, sm: 3 } }}>
+              {navLinks.map((link) => {
+                const active = pathname === link.path;
+                return (
+                  <Button
+                    key={link.path}
+                    onClick={() => navigate(link.path)}
+                    sx={{
+                      color: "#fff",
+                      fontWeight: active ? 800 : 600,
+                      fontSize: { xs: 13, sm: 15 },
+                      px: { xs: 1, sm: 1.5 },
+                      minWidth: 0,
+                      whiteSpace: "nowrap",
+                      borderRadius: 0,
+                      borderBottom: active ? "2px solid #fff" : "2px solid transparent",
+                      "&:hover": { bgcolor: "rgba(255,255,255,0.12)" },
+                    }}
+                  >
+                    {link.label}
+                  </Button>
+                );
+              })}
+            </Box>
 
             <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: { xs: 1.5, sm: 2.5 } }}>
               <IconButton aria-label="العربة" onClick={handleCart}>
@@ -114,9 +142,6 @@ function Navbar() {
                     open={Boolean(anchorElUser)}
                     onClose={handleCloseUserMenu}
                   >
-                    <MenuItem onClick={handleOrders}>
-                      <Typography sx={{ textAlign: "center" }}>طلباتي</Typography>
-                    </MenuItem>
                     <MenuItem onClick={handleLogout}>
                       <Typography sx={{ textAlign: "center" }}>تسجيل خروج</Typography>
                     </MenuItem>

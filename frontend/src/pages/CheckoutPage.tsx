@@ -42,7 +42,7 @@ const CheckoutPage = () => {
   const shippingFee = orderType === "shipping" ? (selectedArea?.fee ?? 0) : 0;
   const finalTotal = totalAmount + deliveryFee + shippingFee;
 
-  const fullNameError = fullName.trim().length < 5 ? "الاسم يجب ألا يقل عن 5 محارف" : "";
+  const fullNameError = fullName.trim().length < 6 ? "الاسم يجب ألا يقل عن 6 محارف" : "";
   const phoneError = !/^\d{10}$/.test(phoneNumber) ? "رقم الهاتف يجب أن يتكون من 10 أرقام" : "";
   const orderTypeError = !orderType ? "اختر كيفية استلام الطلب" : "";
   const areaError = orderType && !selectedArea ? "اختر المنطقة" : "";
@@ -64,10 +64,8 @@ const CheckoutPage = () => {
       body: JSON.stringify({
         fullName: fullName.trim(),
         phoneNumber,
-        address: selectedArea.name,
+        areaId: selectedArea.id, // الرسوم يحسبها السيرفر
         orderType: orderType === "delivery" ? "توصيل" : "شحن",
-        deleveryFee: deliveryFee,
-        shippingFee,
       }),
     });
     if (!response.ok) {

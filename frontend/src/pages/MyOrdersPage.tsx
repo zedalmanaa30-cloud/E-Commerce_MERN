@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { brand } from "../theme/brand";
 import { useAuth } from "../context/Auth/AuthContext";
-import { Box, Container, Typography } from "@mui/material";
+import { Box, Chip, Container, Typography } from "@mui/material";
+import { ORDER_STATUS, ORDER_STATUS_COLOR } from "../constants/orderStatus";
 import Footer from "../components/Footer";
 
 const MyOrdersPage = () => {
@@ -36,11 +37,29 @@ const MyOrdersPage = () => {
               gap: 1,
             }}
           >
-
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
+              <Chip
+                label={order.status ?? ORDER_STATUS.PENDING}
+                color={ORDER_STATUS_COLOR[(order.status ?? ORDER_STATUS.PENDING) as keyof typeof ORDER_STATUS_COLOR]}
+                sx={{ fontWeight: 700 }}
+              />
+              {order.createdAt && (
+                <Typography sx={{ color: "text.secondary", fontSize: 13 }}>
+                  {new Date(order.createdAt).toLocaleString("ar")}
+                </Typography>
+              )}
+            </Box>
 
             {order.fullName && <Typography>الاسم: {order.fullName}</Typography>}
 
             {order.phoneNumber && <Typography>رقم الهاتف: {order.phoneNumber}</Typography>}
+
+            {order.orderType && (
+              <Typography>
+                طريقة الاستلام: {order.orderType}
+                {order.address ? ` - ${order.address}` : ""}
+              </Typography>
+            )}
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
               {order.orderItems.map((item: any) => (
