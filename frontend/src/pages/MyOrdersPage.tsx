@@ -1,8 +1,8 @@
 import { useEffect } from "react";
+import { brand } from "../theme/brand";
 import { useAuth } from "../context/Auth/AuthContext";
-import { Box, Chip, Container, Typography } from "@mui/material";
+import { Box, Container, Typography } from "@mui/material";
 import Footer from "../components/Footer";
-import { ORDER_STATUS, ORDER_STATUS_COLOR, type OrderStatus } from "../constants/orderStatus";
 
 const MyOrdersPage = () => {
   const { getMyOrders, myOrders } = useAuth();
@@ -10,7 +10,7 @@ const MyOrdersPage = () => {
     getMyOrders();
   }, []);
   return (
-    <Box sx={{ bgcolor: "#ffffff" }}>
+    <Box sx={{ bgcolor: brand.pageBg }}>
       <Container
         fixed
         sx={{ pt: 5, minHeight: "60vh", display: "flex", flexDirection: "column", gap: 2 }}
@@ -27,7 +27,7 @@ const MyOrdersPage = () => {
           <Box
             key={order._id}
             sx={{
-              border: "1px solid #ffd9ec",
+              border: `1px solid ${brand.border}`,
               bgcolor: "#fff",
               p: 2.5,
               borderRadius: 3,
@@ -37,15 +37,6 @@ const MyOrdersPage = () => {
             }}
           >
 
-
-            <Box>
-              <Chip
-                label={order.status ?? ORDER_STATUS.PENDING}
-                color={ORDER_STATUS_COLOR[(order.status ?? ORDER_STATUS.PENDING) as OrderStatus]}
-                size="small"
-                sx={{ fontWeight: 700 }}
-              />
-            </Box>
 
             {order.fullName && <Typography>الاسم: {order.fullName}</Typography>}
 

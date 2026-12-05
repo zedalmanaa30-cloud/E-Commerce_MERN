@@ -13,12 +13,14 @@ import { useAuth } from "../context/Auth/AuthContext";
 import { Badge, Button } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../context/Cart/CartContext";
+import { brand } from "../theme/brand";
+import logo from "../assets/logo.png";
 
 function Navbar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { cartItems } = useCart();
-  const { username, isAuthenticated, isAdmin, logout } = useAuth();
+  const { username, isAuthenticated, logout } = useAuth();
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -42,26 +44,15 @@ function Navbar() {
     navigate("/my-orders");
     handleCloseUserMenu();
   };
-  const handleAdminOrders = () => {
-    navigate("/admin/orders");
-    handleCloseUserMenu();
-  };
 
   return (
     <AppBar
       position="static"
       elevation={0}
-      sx={{
-        bgcolor: "#ff69b4",
-        color: "#fff",
-        // حواف سفلية دائرية للمساحة الممتدة تحت الناف بار
-        borderBottomLeftRadius: { xs: 28, md: pathname === "/" ? 56 : 28 },
-        borderBottomRightRadius: { xs: 28, md: pathname === "/" ? 56 : 28 },
-        boxShadow: "0 10px 30px rgba(255, 105, 180, 0.3)",
-      }}
+      sx={{ background: brand.headerGradient, color: "#fff" }}
     >
       <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ minHeight: 76 }}>
+        <Toolbar disableGutters sx={{ minHeight: 84 }}>
           <Box
             sx={{
               display: "flex",
@@ -71,14 +62,18 @@ function Navbar() {
               alignItems: "center",
             }}
           >
-            <Button variant="text" sx={{ color: "#fff", p: 0 }} onClick={() => navigate("/")}>
-              <Typography
-                variant="h6"
-                noWrap
-                sx={{ fontWeight: 800, letterSpacing: 0.5, textTransform: "none" }}
-              >
-                fashion hub
-              </Typography>
+            <Button
+              variant="text"
+              sx={{ p: 0, minWidth: 0 }}
+              onClick={() => navigate("/")}
+              aria-label="Verona Fashion"
+            >
+              <Box
+                component="img"
+                src={logo}
+                alt="Verona Fashion"
+                sx={{ height: { xs: 52, md: 64 }, display: "block" }}
+              />
             </Button>
 
             <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2.5 }}>
@@ -86,7 +81,11 @@ function Navbar() {
                 <Badge
                   badgeContent={cartItems.length}
                   sx={{
-                    "& .MuiBadge-badge": { bgcolor: "#fff", color: "#ff69b4", fontWeight: 700 },
+                    "& .MuiBadge-badge": {
+                      bgcolor: "#fff",
+                      color: brand.ink,
+                      fontWeight: 700,
+                    },
                   }}
                 >
                   <ShoppingCart sx={{ color: "#fff" }} />
@@ -100,7 +99,7 @@ function Navbar() {
                   <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                     <Avatar
                       alt={username || ""}
-                      sx={{ bgcolor: "#fff", color: "#ff69b4", fontWeight: 700 }}
+                      sx={{ bgcolor: "#fff", color: brand.ink, fontWeight: 700 }}
                     >
                       {(username || "?").charAt(0).toUpperCase()}
                     </Avatar>
@@ -118,11 +117,6 @@ function Navbar() {
                     <MenuItem onClick={handleOrders}>
                       <Typography sx={{ textAlign: "center" }}>طلباتي</Typography>
                     </MenuItem>
-                    {isAdmin && (
-                      <MenuItem onClick={handleAdminOrders}>
-                        <Typography sx={{ textAlign: "center" }}>إدارة الطلبات</Typography>
-                      </MenuItem>
-                    )}
                     <MenuItem onClick={handleLogout}>
                       <Typography sx={{ textAlign: "center" }}>تسجيل خروج</Typography>
                     </MenuItem>
@@ -137,7 +131,7 @@ function Navbar() {
                     borderColor: "#fff",
                     borderRadius: 10,
                     px: 3,
-                    "&:hover": { bgcolor: "#fff", color: "#ff69b4", borderColor: "#fff" },
+                    "&:hover": { bgcolor: "#fff", color: brand.ink, borderColor: "#fff" },
                   }}
                 >
                   تسجيل دخول
@@ -162,7 +156,7 @@ function Navbar() {
             </Typography>
             <Typography
               sx={{
-                color: "rgba(255,255,255,0.85)",
+                color: brand.onDarkMuted,
                 mt: 2.5,
                 maxWidth: 540,
                 fontSize: { xs: 15, md: 18 },

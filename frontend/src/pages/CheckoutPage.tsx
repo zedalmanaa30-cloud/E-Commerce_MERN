@@ -1,4 +1,5 @@
 import { Box, Container, Typography } from "@mui/material";
+import { brand } from "../theme/brand";
 import { useCart } from "../context/Cart/CartContext";
 import Button from "@mui/material/Button";
 import Radio from "@mui/material/Radio";
@@ -6,7 +7,8 @@ import RadioGroup from "@mui/material/RadioGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
-import { useRef, useState } from "react";
+import FormHelperText from "@mui/material/FormHelperText";
+import { useState } from "react";
 import { deliveryAreas } from "../components/deliveryAreas";
 import { MenuItem, TextField } from "@mui/material";
 import { shippingAreas } from "../components/shippingAreas";
@@ -14,40 +16,24 @@ import { BASE_URL } from "../constants/baseUrl";
 import { useAuth } from "../context/Auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
-import FriendlyToast from "../components/FriendlyToast";
-import FormHelperText from "@mui/material/FormHelperText";
-import {
-  FRIENDLY_SERVER_MESSAGE,
-  FRIENDLY_VALIDATION_MESSAGE,
-  hasErrors,
-  validateFullName,
-  validatePhone,
-} from "../utils/validators";
 
 const card = {
   bgcolor: "#fff",
-  border: "1px solid #ffd9ec",
+  border: `1px solid ${brand.border}`,
   borderRadius: 3,
   p: 2.5,
 };
-const radioColor = { "&.Mui-checked": { color: "#ff69b4" } };
+const radioColor = { "&.Mui-checked": { color: brand.ink } };
 
 const CheckoutPage = () => {
   const { token } = useAuth();
   const { cartItems, totalAmount, clearCart } = useCart();
   const [orderType, setOrderType] = useState<"delivery" | "shipping" | "">("");
   const [areaId, setAreaId] = useState("");
-  const [errors, setErrors] = useState({
-    fullName: "",
-    phone: "",
-    orderType: "",
-    area: "",
-  });
-  const [toast, setToast] = useState({ open: false, message: "" });
-  const showToast = (message: string) => setToast({ open: true, message });
-
-  const fullNameRef = useRef<HTMLInputElement>(null);
-  const phoneNumberRef = useRef<HTMLInputElement>(null);
+  const [fullName, setFullName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
 
   const areas = orderType === "shipping" ? shippingAreas : deliveryAreas;
@@ -55,53 +41,42 @@ const CheckoutPage = () => {
   const deliveryFee = orderType === "delivery" ? (selectedArea?.fee ?? 0) : 0;
   const shippingFee = orderType === "shipping" ? (selectedArea?.fee ?? 0) : 0;
   const finalTotal = totalAmount + deliveryFee + shippingFee;
+
+  const fullNameError = fullName.trim().length < 5 ? "الاسم يجب ألا يقل عن 5 محارف" : "";
+  const phoneError = !/^\d{10}$/.test(phoneNumber) ? "رقم الهاتف يجب أن يتكون من 10 أرقام" : "";
+  const orderTypeError = !orderType ? "اختر كيفية استلام الطلب" : "";
+  const areaError = orderType && !selectedArea ? "اختر المنطقة" : "";
+
   const handleConfirmOrder = async () => {
-    const fullName = (fullNameRef.current?.value ?? "").trim();
-    const phoneNumber = (phoneNumberRef.current?.value ?? "").trim();
-
-    const newErrors = {
-      fullName: validateFullName(fullName),
-      phone: validatePhone(phoneNumber),
-      orderType: orderType ? "" : "يرجى اختيار طريقة الاستلام",
-      area: orderType && !selectedArea ? "يرجى اختيار المنطقة" : "",
-    };
-    setErrors(newErrors);
-
-    if (hasErrors(newErrors) || !selectedArea) {
-      showToast(FRIENDLY_VALIDATION_MESSAGE);
+    setSubmitted(true);
+    setServerError("");
+    if (!cartItems.length) {
+      setServerError("العربة فارغة");
       return;
     }
-
-    const address = selectedArea.name;
-    try {
-      const response = await fetch(`${BASE_URL}/cart/checkout`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          fullName,
-          phoneNumber,
-          address,
-          orderType: orderType === "delivery" ? "توصيل" : "شحن",
-          deleveryFee: deliveryFee,
-          shippingFee,
-        }),
-      });
-      if (!response.ok) {
-        const serverMessage = await response.text().catch(() => "");
-        const isArabicMessage = /[\u0600-\u06FF]/.test(serverMessage);
-        showToast(
-          isArabicMessage ? `عذرًا 😊 ${serverMessage}` : FRIENDLY_SERVER_MESSAGE,
-        );
-        return;
-      }
-      await clearCart();
-      navigate("/order-success");
-    } catch {
-      showToast(FRIENDLY_SERVER_MESSAGE);
+    if (fullNameError || phoneError || orderTypeError || areaError || !selectedArea) return;
+    const response = await fetch(`${BASE_URL}/cart/checkout`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        fullName: fullName.trim(),
+        phoneNumber,
+        address: selectedArea.name,
+        orderType: orderType === "delivery" ? "توصيل" : "شحن",
+        deleveryFee: deliveryFee,
+        shippingFee,
+      }),
+    });
+    if (!response.ok) {
+      const message = await response.text();
+      setServerError(message || "تعذر إتمام الطلب، حاول مرة أخرى");
+      return;
     }
+    await clearCart();
+    navigate("/order-success");
   };
   const renderCartItems = () => (
     <Box sx={{ ...card, display: "flex", flexDirection: "column", gap: 2, mb: 2 }}>
@@ -141,7 +116,7 @@ const CheckoutPage = () => {
   );
 
   return (
-    <Box sx={{ bgcolor: "#ffffff" }}>
+    <Box sx={{ bgcolor: brand.pageBg }}>
       <Container fixed sx={{ pt: 5 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, mb: 3 }}>
           إتمام عملية الشراء
@@ -150,38 +125,34 @@ const CheckoutPage = () => {
         <Box sx={{ ...card, mb: 2 }}>
           <Typography sx={{ fontWeight: 700, mb: 2 }}>بيانات المستلم</Typography>
           <TextField
-            inputRef={fullNameRef}
             fullWidth
             label="الاسم الثلاثي"
             variant="outlined"
             name="fullName"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            error={submitted && !!fullNameError}
+            helperText={submitted ? fullNameError : ""}
             sx={{ mb: 2 }}
-            error={!!errors.fullName}
-            helperText={errors.fullName}
-            onChange={(e) =>
-              setErrors((p) => ({ ...p, fullName: validateFullName(e.target.value) }))
-            }
           />
           <TextField
             fullWidth
-            inputRef={phoneNumberRef}
             label="رقم الهاتف"
             variant="outlined"
             name="phoneNumber"
-            error={!!errors.phone}
-            helperText={errors.phone}
-            slotProps={{ htmlInput: { maxLength: 10, inputMode: "numeric" } }}
-            onChange={(e) =>
-              setErrors((p) => ({ ...p, phone: validatePhone(e.target.value) }))
-            }
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            error={submitted && !!phoneError}
+            helperText={submitted ? phoneError : ""}
+            slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 10 } }}
           />
         </Box>
 
         {renderCartItems()}
 
         <Box sx={{ ...card }}>
-          <FormControl component="fieldset" error={!!errors.orderType}>
-            <FormLabel component="legend" sx={{ color: "#ff69b4", fontWeight: 700 }}>
+          <FormControl component="fieldset" error={submitted && !!orderTypeError}>
+            <FormLabel component="legend" sx={{ color: brand.ink, fontWeight: 700 }}>
               اختيار كيفية استلام الطلب
             </FormLabel>
             <RadioGroup
@@ -191,7 +162,6 @@ const CheckoutPage = () => {
               onChange={(e) => {
                 setOrderType(e.target.value as "delivery" | "shipping");
                 setAreaId("");
-                setErrors((p) => ({ ...p, orderType: "", area: "" }));
               }}
             >
               <FormControlLabel
@@ -205,7 +175,7 @@ const CheckoutPage = () => {
                 label="شحن"
               />
             </RadioGroup>
-            {errors.orderType && <FormHelperText>{errors.orderType}</FormHelperText>}
+            {submitted && orderTypeError && <FormHelperText>{orderTypeError}</FormHelperText>}
           </FormControl>
           {orderType === "delivery" && (
             <TextField
@@ -213,12 +183,9 @@ const CheckoutPage = () => {
               fullWidth
               label="منطقة التوصيل"
               value={areaId}
-              onChange={(e) => {
-                setAreaId(e.target.value);
-                setErrors((p) => ({ ...p, area: "" }));
-              }}
-              error={!!errors.area}
-              helperText={errors.area}
+              onChange={(e) => setAreaId(e.target.value)}
+              error={submitted && !!areaError}
+              helperText={submitted ? areaError : ""}
               sx={{ mt: 2 }}
             >
               {deliveryAreas.map((a) => (
@@ -237,12 +204,9 @@ const CheckoutPage = () => {
               fullWidth
               label="منطقة الشحن"
               value={areaId}
-              onChange={(e) => {
-                setAreaId(e.target.value);
-                setErrors((p) => ({ ...p, area: "" }));
-              }}
-              error={!!errors.area}
-              helperText={errors.area}
+              onChange={(e) => setAreaId(e.target.value)}
+              error={submitted && !!areaError}
+              helperText={submitted ? areaError : ""}
               sx={{ mt: 2 }}
             >
               {shippingAreas.map((a) => (
@@ -272,22 +236,23 @@ const CheckoutPage = () => {
           </Box>
         </Box>
 
+        {serverError && (
+          <Typography color="error" sx={{ mt: 2 }}>
+            {serverError}
+          </Typography>
+        )}
+
         <Button
           variant="contained"
           size="large"
           fullWidth={true}
           onClick={handleConfirmOrder}
-          sx={{ mt: 2, bgcolor: "#ff69b4", borderRadius: 10, py: 1.5, "&:hover": { bgcolor: "#e0509c" } }}
+          sx={{ mt: 2, bgcolor: brand.ink, borderRadius: 10, py: 1.5, "&:hover": { bgcolor: brand.inkHover } }}
         >
           تأكيد الطلب
         </Button>
       </Container>
       <Footer />
-      <FriendlyToast
-        open={toast.open}
-        message={toast.message}
-        onClose={() => setToast((t) => ({ ...t, open: false }))}
-      />
     </Box>
   );
 };

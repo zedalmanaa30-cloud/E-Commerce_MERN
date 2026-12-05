@@ -1,4 +1,5 @@
 import { CheckCircleOutlineOutlined } from "@mui/icons-material";
+import { brand } from "../theme/brand";
 import { Button, Dialog, DialogContent, Typography } from "@mui/material";
 
 const OrderSuccessPage = () => {
@@ -18,7 +19,7 @@ const OrderSuccessPage = () => {
           gap: 2,
         }}
       >
-        <CheckCircleOutlineOutlined sx={{ fontSize: 90, color: "#ff69b4" }} />
+        <CheckCircleOutlineOutlined sx={{ fontSize: 90, color: brand.ink }} />
 
         <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.8 }}>
           تم استلام طلبك، سيتم التدقيق عليه وإخبارك في أسرع وقت
@@ -28,7 +29,7 @@ const OrderSuccessPage = () => {
           variant="contained"
           fullWidth
           size="large"
-          sx={{ bgcolor: "#ff69b4", borderRadius: 10, "&:hover": { bgcolor: "#e0509c" } }}
+          sx={{ bgcolor: brand.ink, borderRadius: 10, "&:hover": { bgcolor: brand.inkHover } }}
           onClick={() => (window.location.href = "/")}
         >
           تم

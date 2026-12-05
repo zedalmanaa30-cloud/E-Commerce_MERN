@@ -1,4 +1,5 @@
 import { Box, Container, Typography } from "@mui/material";
+import { brand } from "../theme/brand";
 import { useCart } from "../context/Cart/CartContext";
 import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
@@ -7,11 +8,11 @@ import Footer from "../components/Footer";
 
 const card = {
   bgcolor: "#fff",
-  border: "1px solid #ffd9ec",
+  border: `1px solid ${brand.border}`,
   borderRadius: 3,
   p: 2.5,
 };
-const primaryBtn = { bgcolor: "#ff69b4", color: "#fff", borderRadius: 10, px: 4, "&:hover": { bgcolor: "#e0509c" } };
+const blackBtn = { bgcolor: brand.ink, color: "#fff", borderRadius: 10, px: 4, "&:hover": { bgcolor: brand.inkHover } };
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ const CartPage = () => {
                 </Typography>
                 <Button
                   onClick={() => handleRemoveItem(item.productId, item.color, item.size)}
-                  sx={{ color: "#b3261e", p: 0, mt: 1 }}
+                  sx={{ color: brand.danger, p: 0, mt: 1 }}
                 >
                   ازالة العنصر
                 </Button>
@@ -68,18 +69,18 @@ const CartPage = () => {
             </Box>
             <ButtonGroup variant="outlined" sx={{ direction: "ltr" }}>
               <Button
-                sx={{ color: "#ff69b4", borderColor: "#ff69b4" }}
+                sx={{ color: brand.ink, borderColor: brand.ink }}
                 onClick={() =>
                   handleQuantity(item.productId, item.quantity - 1, item.color, item.size)
                 }
               >
                 -
               </Button>
-              <Button disabled sx={{ color: "#ff69b4 !important", borderColor: "#ff69b4 !important" }}>
+              <Button disabled sx={{ color: `${brand.ink} !important`, borderColor: `${brand.ink} !important` }}>
                 {item.quantity}
               </Button>
               <Button
-                sx={{ color: "#ff69b4", borderColor: "#ff69b4" }}
+                sx={{ color: brand.ink, borderColor: brand.ink }}
                 onClick={() =>
                   handleQuantity(item.productId, item.quantity + 1, item.color, item.size)
                 }
@@ -104,7 +105,7 @@ const CartPage = () => {
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
           القيمة الكلية: {totalAmount}
         </Typography>
-        <Button variant="contained" size="large" sx={primaryBtn} onClick={() => navigate("/checkout")}>
+        <Button variant="contained" size="large" sx={blackBtn} onClick={() => navigate("/checkout")}>
           اتمام عملية الشراء
         </Button>
       </Box>
@@ -112,14 +113,14 @@ const CartPage = () => {
   );
 
   return (
-    <Box sx={{ bgcolor: "#ffffff" }}>
+    <Box sx={{ bgcolor: brand.pageBg }}>
       <Container fixed sx={{ pt: 5, minHeight: "60vh" }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
           <Typography variant="h4" sx={{ fontWeight: 800 }}>
             عربة التسوق
           </Typography>
           {cartItems.length > 0 && (
-            <Button onClick={() => clearCart()} sx={{ color: "#b3261e" }}>
+            <Button onClick={() => clearCart()} sx={{ color: brand.danger }}>
               ازالة جميع المنتجات
             </Button>
           )}
@@ -131,7 +132,7 @@ const CartPage = () => {
             <Typography variant="h6" sx={{ mb: 2 }}>
               العربة فارغة
             </Typography>
-            <Button sx={primaryBtn} variant="contained" onClick={() => navigate("/")}>
+            <Button sx={blackBtn} variant="contained" onClick={() => navigate("/")}>
               تصفح المنتجات
             </Button>
           </Box>
